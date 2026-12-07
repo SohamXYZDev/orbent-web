@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useInView, animate } from "framer-motion";
+import { motion, AnimatePresence, useInView, MotionConfig } from "framer-motion";
 import { 
   Zap, 
   Bell, 
@@ -104,14 +104,44 @@ const STEPS = [
   }
 ];
 
-// Silky smooth physical easing (gentle start, buoyant glide, soft settle)
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// Silky smooth physical easing (buoyant glide, soft settle)
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+// Pure feathered radial-gradient ambient orb (compositor-only transforms, zero per-frame CSS blur)
+function AmbientOrb({ variant }: { variant: "topLeft" | "bottomRight" }) {
+  const isTopLeft = variant === "topLeft";
+  return (
+    <motion.div
+      animate={
+        isTopLeft
+          ? { scale: [1, 1.08, 1], x: [0, 15, 0], y: [0, -12, 0] }
+          : { scale: [1, 1.1, 1], x: [0, -18, 0], y: [0, 14, 0] }
+      }
+      transition={{
+        duration: isTopLeft ? 7 : 9,
+        repeat: Infinity,
+        ease: "easeInOut",
+        delay: isTopLeft ? 0 : 1,
+      }}
+      style={{
+        background: isTopLeft
+          ? "radial-gradient(circle, rgba(137, 6, 32, 0.20) 0%, rgba(182, 70, 95, 0.11) 30%, rgba(218, 159, 147, 0.05) 54%, transparent 72%)"
+          : "radial-gradient(circle, rgba(137, 6, 32, 0.22) 0%, rgba(182, 70, 95, 0.12) 30%, rgba(218, 159, 147, 0.05) 54%, transparent 72%)",
+      }}
+      className={
+        isTopLeft
+          ? "absolute -top-16 -left-16 sm:-left-10 lg:left-0 w-[560px] h-[480px] rounded-full pointer-events-none will-change-transform"
+          : "absolute -bottom-24 -right-16 sm:-right-10 lg:right-0 w-[620px] h-[520px] rounded-full pointer-events-none will-change-transform"
+      }
+    />
+  );
 }
 
 // Reusable Animated Number Badge for Intent Scoring (Smooth 60fps RAF without React re-render overhead)
 function AnimatedIntentBadge({ target = 98, delay = 0.35 }: { target?: number; delay?: number }) {
-  const spanRef = useRef<HTMLSpanElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
   const containerRef = useRef<HTMLSpanElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.5 });
   const hasAnimated = useRef(false);
@@ -122,18 +152,17 @@ function AnimatedIntentBadge({ target = 98, delay = 0.35 }: { target?: number; d
 
     let rafId: number;
     let startTime: number | null = null;
-    const duration = 1600; // 1.6s smooth glide
+    const duration = 1200;
 
     const timer = setTimeout(() => {
       function tick(now: number) {
         if (!startTime) startTime = now;
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / duration);
-        const ease = easeInOutCubic(progress);
-        const val = Math.round(target * ease);
+        const val = Math.round(target * easeOutCubic(progress));
 
-        if (spanRef.current) {
-          spanRef.current.textContent = `${val}% Intent`;
+        if (numRef.current) {
+          numRef.current.textContent = String(val);
         }
 
         if (progress < 1) {
@@ -155,56 +184,51 @@ function AnimatedIntentBadge({ target = 98, delay = 0.35 }: { target?: number; d
       initial={{ scale: 0.7, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 140, damping: 14, delay }}
-      className="flex items-center gap-1 text-[#C8561C] text-[11px] font-black tabular-nums whitespace-nowrap shrink-0"
+      className="flex items-center gap-1 text-[#C8561C] text-[11px] font-black tabular-nums whitespace-nowrap shrink-0 will-change-transform"
     >
       <Zap className="w-3 h-3 fill-[#C8561C]" />
-      <span ref={spanRef}>0% Intent</span>
+      <span><span ref={numRef} className="inline-block min-w-[2ch] text-right">0</span>% Intent</span>
     </motion.span>
   );
 }
 
-export default function Waitlist() {
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [queueNumber, setQueueNumber] = useState<number>(151);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [activeDraftLeadId, setActiveDraftLeadId] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  // Agency ROI Calculator State (Optimized with direct-DOM RAF for 60fps locked performance on low-end dual-core hardware)
-  const [dealSize, setDealSize] = useState<number>(4500);
-  const [targetClients, setTargetClients] = useState<number>(3);
-  const [displayPipeline, setDisplayPipeline] = useState<number>(13500);
-  const [isIntroComplete, setIsIntroComplete] = useState<boolean>(false);
-
-  const roiRef = useRef<HTMLDivElement>(null);
-  const isRoiInView = useInView(roiRef, { once: true, amount: "some" });
+// Isolated ROI Simulator (Zero React re-renders during intro animation or slider dragging)
+const RoiSimulator = React.memo(function RoiSimulator({ onJoinClick }: { onJoinClick: () => void }) {
   const hasAnimatedRoi = useRef(false);
   const isUserInteracting = useRef(false);
   const rafIdRef = useRef<number | null>(null);
 
-  // Direct DOM refs to avoid 60fps React re-renders of the whole page
   const dealInputRef = useRef<HTMLInputElement>(null);
   const clientInputRef = useRef<HTMLInputElement>(null);
   const dealBadgeRef = useRef<HTMLSpanElement>(null);
   const clientBadgeRef = useRef<HTMLSpanElement>(null);
   const pipelineValRef = useRef<HTMLSpanElement>(null);
 
+  const setSliderTrack = (input: HTMLInputElement | null, value: number, max: number) => {
+    if (!input) return;
+    const pct = Math.min(100, Math.max(0, (value / max) * 100));
+    input.style.background = `linear-gradient(to right, #890620 0%, #890620 ${pct}%, rgba(44, 7, 3, 0.08) ${pct}%, rgba(44, 7, 3, 0.08) 100%)`;
+  };
+
+  const finalizeInteractiveSteps = () => {
+    if (dealInputRef.current) dealInputRef.current.step = "100";
+    if (clientInputRef.current) clientInputRef.current.step = "1";
+  };
+
   const stopAutomatedAnimation = () => {
     isUserInteracting.current = true;
-    if (rafIdRef.current) {
+    if (rafIdRef.current !== null) {
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
     }
-    setIsIntroComplete(true);
+    finalizeInteractiveSteps();
   };
 
   const triggerRoiAnimation = () => {
     if (hasAnimatedRoi.current || isUserInteracting.current) return;
     hasAnimatedRoi.current = true;
 
-    const DURATION = 1900; // 1.9s buttery smooth glide
+    const DURATION = 1500;
     let startTime: number | null = null;
 
     function tick(now: number) {
@@ -212,21 +236,17 @@ export default function Waitlist() {
       if (!startTime) startTime = now;
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / DURATION);
-      const ease = easeInOutCubic(progress);
-
-      const curDeal = Math.round(4500 * ease);
-      const curClients = Math.round(3 * ease);
-      const curPipeline = Math.round(13500 * ease);
+      const ease = easeOutCubic(progress);
 
       const floatDeal = 4500 * ease;
       const floatClients = 3 * ease;
-
-      const dealPct = Math.min(100, Math.max(0, (floatDeal / 15000) * 100));
-      const clientPct = Math.min(100, Math.max(0, (floatClients / 15) * 100));
+      const curDeal = Math.round(floatDeal);
+      const curClients = Math.round(floatClients);
+      const curPipeline = Math.round(13500 * ease);
 
       if (dealInputRef.current) {
         dealInputRef.current.value = floatDeal.toFixed(2);
-        dealInputRef.current.style.background = `linear-gradient(to right, #890620 0%, #890620 ${dealPct}%, rgba(44, 7, 3, 0.08) ${dealPct}%, rgba(44, 7, 3, 0.08) 100%)`;
+        setSliderTrack(dealInputRef.current, floatDeal, 15000);
       }
       if (dealBadgeRef.current) {
         dealBadgeRef.current.textContent = `$${curDeal.toLocaleString()}`;
@@ -234,7 +254,7 @@ export default function Waitlist() {
 
       if (clientInputRef.current) {
         clientInputRef.current.value = floatClients.toFixed(2);
-        clientInputRef.current.style.background = `linear-gradient(to right, #890620 0%, #890620 ${clientPct}%, rgba(44, 7, 3, 0.08) ${clientPct}%, rgba(44, 7, 3, 0.08) 100%)`;
+        setSliderTrack(clientInputRef.current, floatClients, 15);
       }
       if (clientBadgeRef.current) {
         clientBadgeRef.current.textContent = `${curClients} ${curClients === 1 ? "client" : "clients"}`;
@@ -247,10 +267,16 @@ export default function Waitlist() {
       if (progress < 1) {
         rafIdRef.current = requestAnimationFrame(tick);
       } else {
-        setDealSize(4500);
-        setTargetClients(3);
-        setDisplayPipeline(13500);
-        setIsIntroComplete(true);
+        rafIdRef.current = null;
+        finalizeInteractiveSteps();
+        if (dealInputRef.current) {
+          dealInputRef.current.value = "4500";
+          setSliderTrack(dealInputRef.current, 4500, 15000);
+        }
+        if (clientInputRef.current) {
+          clientInputRef.current.value = "3";
+          setSliderTrack(clientInputRef.current, 3, 15);
+        }
       }
     }
 
@@ -258,32 +284,180 @@ export default function Waitlist() {
   };
 
   useEffect(() => {
-    if (isRoiInView && !hasAnimatedRoi.current) {
-      triggerRoiAnimation();
+    return () => {
+      if (rafIdRef.current !== null) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, []);
+
+  const syncTotalsFromInputs = (rawDeal?: number, rawClients?: number) => {
+    const dealRaw = rawDeal ?? Number(dealInputRef.current?.value ?? 4500);
+    const clientsRaw = rawClients ?? Number(clientInputRef.current?.value ?? 3);
+
+    const nextDeal = Math.max(500, Math.round(dealRaw / 100) * 100);
+    const nextClients = Math.max(1, Math.round(clientsRaw));
+    const nextPipeline = nextDeal * nextClients;
+
+    if (dealInputRef.current && rawDeal !== undefined) {
+      if (dealRaw < 500) dealInputRef.current.value = String(nextDeal);
+      setSliderTrack(dealInputRef.current, nextDeal, 15000);
     }
-  }, [isRoiInView]);
+    if (clientInputRef.current && rawClients !== undefined) {
+      if (clientsRaw < 1) clientInputRef.current.value = String(nextClients);
+      setSliderTrack(clientInputRef.current, nextClients, 15);
+    }
 
-  const handleDealSizeChange = (val: number) => {
-    stopAutomatedAnimation();
-    const nextDeal = Math.max(500, Math.round(val / 100) * 100);
-    setDealSize(nextDeal);
-    const clients = clientInputRef.current ? Math.max(1, Math.round(Number(clientInputRef.current.value))) : targetClients;
-    const nextPipeline = nextDeal * clients;
-    setDisplayPipeline(nextPipeline);
     if (dealBadgeRef.current) dealBadgeRef.current.textContent = `$${nextDeal.toLocaleString()}`;
-    if (pipelineValRef.current) pipelineValRef.current.textContent = `$${nextPipeline.toLocaleString()}`;
-  };
-
-  const handleTargetClientsChange = (val: number) => {
-    stopAutomatedAnimation();
-    const nextClients = Math.max(1, Math.round(val));
-    setTargetClients(nextClients);
-    const deal = dealInputRef.current ? Math.max(500, Math.round(Number(dealInputRef.current.value))) : dealSize;
-    const nextPipeline = deal * nextClients;
-    setDisplayPipeline(nextPipeline);
     if (clientBadgeRef.current) clientBadgeRef.current.textContent = `${nextClients} ${nextClients === 1 ? "client" : "clients"}`;
     if (pipelineValRef.current) pipelineValRef.current.textContent = `$${nextPipeline.toLocaleString()}`;
   };
+
+  return (
+    <section id="roi" className="py-24 bg-[#FAF6F3] relative overflow-hidden">
+      <AmbientOrb variant="topLeft" />
+
+      <div className="max-w-4xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 40, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          onViewportEnter={triggerRoiAnimation}
+          transition={{ type: "spring", stiffness: 105, damping: 16 }}
+          style={{
+            background: "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(245, 230, 230, 0.36) 75%, rgba(137, 6, 32, 0.14) 100%)",
+            backdropFilter: "blur(16px) saturate(150%)",
+            WebkitBackdropFilter: "blur(16px) saturate(150%)",
+            boxShadow: "0 30px 70px -15px rgba(43, 7, 5, 0.14), 0 10px 25px -5px rgba(137, 6, 32, 0.08), inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1.5px 2px 0 rgba(137, 6, 32, 0.18)"
+          }}
+          className="rounded-[32px] p-8 sm:p-12 border border-white/80 ring-1 ring-black/[0.04] space-y-9 will-change-[transform,opacity]"
+        >
+          <div className="text-center space-y-2.5">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2C0703] tracking-tight">
+              Agency Client Revenue Simulator
+            </h2>
+            <p className="text-sm sm:text-base text-[#4A3E3B] max-w-xl mx-auto font-medium">
+              See what capturing just 2–3 high-intent social conversations per month does for your bottom line.
+            </p>
+          </div>
+
+          <div className="space-y-7 pt-2">
+            {/* Slider 1: Deal Value */}
+            <div className="space-y-2.5">
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span className="text-[#2C0703]">Average Client Deal Value:</span>
+                <span
+                  ref={dealBadgeRef}
+                  className="text-[#890620] text-base font-bold bg-white/90 px-4 py-1 rounded-full border border-white shadow-2xs tabular-nums inline-block"
+                >
+                  $0
+                </span>
+              </div>
+              <input
+                ref={dealInputRef}
+                type="range"
+                min={0}
+                max={15000}
+                step="any"
+                defaultValue={0}
+                onInput={(e) => {
+                  stopAutomatedAnimation();
+                  syncTotalsFromInputs(Number((e.target as HTMLInputElement).value), undefined);
+                }}
+                onPointerDown={stopAutomatedAnimation}
+                onTouchStart={stopAutomatedAnimation}
+                style={{
+                  background: "linear-gradient(to right, #890620 0%, #890620 0%, rgba(44, 7, 3, 0.08) 0%, rgba(44, 7, 3, 0.08) 100%)"
+                }}
+                className="w-full accent-[#890620] cursor-pointer h-2.5 rounded-lg border border-white/60 shadow-inner"
+              />
+              <div className="flex justify-between text-[12px] text-[#5A4D4A] font-medium">
+                <span>$500 (Retainer)</span>
+                <span>$8,000 (Website)</span>
+                <span>$15,000 (Full Sprint)</span>
+              </div>
+            </div>
+
+            {/* Slider 2: Target Clients */}
+            <div className="space-y-2.5">
+              <div className="flex justify-between items-center text-sm font-semibold">
+                <span className="text-[#2C0703]">Target New Clients / Month:</span>
+                <span
+                  ref={clientBadgeRef}
+                  className="text-[#890620] text-base font-bold bg-white/90 px-4 py-1 rounded-full border border-white shadow-2xs tabular-nums inline-block"
+                >
+                  0 clients
+                </span>
+              </div>
+              <input
+                ref={clientInputRef}
+                type="range"
+                min={0}
+                max={15}
+                step="any"
+                defaultValue={0}
+                onInput={(e) => {
+                  stopAutomatedAnimation();
+                  syncTotalsFromInputs(undefined, Number((e.target as HTMLInputElement).value));
+                }}
+                onPointerDown={stopAutomatedAnimation}
+                onTouchStart={stopAutomatedAnimation}
+                style={{
+                  background: "linear-gradient(to right, #890620 0%, #890620 0%, rgba(44, 7, 3, 0.08) 0%, rgba(44, 7, 3, 0.08) 100%)"
+                }}
+                className="w-full accent-[#890620] cursor-pointer h-2.5 rounded-lg border border-white/60 shadow-inner"
+              />
+              <div className="flex justify-between text-[12px] text-[#5A4D4A] font-medium">
+                <span>1 client</span>
+                <span>8 clients</span>
+                <span>15 clients</span>
+              </div>
+            </div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ type: "spring", stiffness: 115, damping: 16, delay: 0.15 }}
+            style={{
+              background: "linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 55%, rgba(137, 6, 32, 0.08) 100%)",
+              boxShadow: "0 15px 35px -5px rgba(43, 7, 5, 0.08), inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px 0 rgba(137, 6, 32, 0.12)"
+            }}
+            className="rounded-[24px] p-6 sm:p-7 border border-white/90 ring-1 ring-black/[0.03] flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left will-change-[transform,opacity]"
+          >
+            <div>
+              <span className="text-xs text-[#5A4D4A] font-semibold uppercase tracking-wider">
+                Projected New Monthly Pipeline
+              </span>
+              <div className="text-3xl sm:text-4xl font-black text-[#2C0703] pt-1 tabular-nums">
+                <span ref={pipelineValRef}>$0</span> <span className="text-xs font-normal text-[#5A4D4A]">/ month</span>
+              </div>
+            </div>
+
+            <motion.button
+              type="button"
+              onClick={onJoinClick}
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.95 }}
+              transition={TACTILE_SPRING}
+              className="px-7 py-3.5 rounded-full bg-[#890620] hover:bg-[#700418] hover:shadow-[0_8px_24px_-4px_rgba(137,6,32,0.4)] text-white text-sm font-bold tracking-[-0.01em] transition-[background-color,box-shadow] duration-200 shadow-sm cursor-pointer will-change-transform"
+            >
+              Join Waitlist →
+            </motion.button>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+});
+
+export default function Waitlist() {
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [queueNumber, setQueueNumber] = useState<number>(151);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [activeDraftLeadId, setActiveDraftLeadId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleJoinWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -334,11 +508,8 @@ export default function Waitlist() {
     }
   };
 
-  // Dynamic slider track fill percentages
-  const dealPercent = Math.min(100, Math.max(0, (dealSize / 15000) * 100));
-  const clientPercent = Math.min(100, Math.max(0, (targetClients / 15) * 100));
-
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#FAF6F3] text-[#2C0703] selection:bg-[#890620] selection:text-white font-['Plus_Jakarta_Sans',sans-serif] antialiased overflow-x-hidden">
       
       {/* ─────────────────────────────────────────────────────────────
@@ -411,16 +582,7 @@ export default function Waitlist() {
       <section className="pt-4 sm:pt-6 pb-14 lg:pb-20 px-6 sm:px-10 lg:px-12 relative overflow-hidden">
         
         {/* Bottom-Right Ambient Red Orb (Behind Slanted Dashboard Card) */}
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], x: [0, -18, 0], y: [0, 14, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.34) 0%, rgba(182, 70, 95, 0.18) 42%, rgba(218, 159, 147, 0.09) 65%, transparent 85%)",
-            filter: "blur(100px)",
-            WebkitFilter: "blur(100px)"
-          }}
-          className="absolute -bottom-8 right-2 sm:right-6 lg:right-12 w-[520px] h-[420px] rounded-full pointer-events-none" 
-        />
+        <AmbientOrb variant="bottomRight" />
 
         <div className="max-w-[1240px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center relative z-10">
 
@@ -553,15 +715,12 @@ export default function Waitlist() {
               transition={{ type: "spring", stiffness: 95, damping: 15, delay: 0.15 }}
               style={{
                 transformOrigin: "top right",
-                background: "linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(245, 230, 230, 0.32) 75%, rgba(137, 6, 32, 0.14) 100%)",
-                backdropFilter: "blur(26px) saturate(180%)",
-                WebkitBackdropFilter: "blur(26px) saturate(180%)",
+                background: "linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.42) 48%, rgba(245, 230, 230, 0.36) 75%, rgba(137, 6, 32, 0.14) 100%)",
+                backdropFilter: "blur(16px) saturate(150%)",
+                WebkitBackdropFilter: "blur(16px) saturate(150%)",
                 boxShadow: "0 28px 65px -15px rgba(43, 7, 5, 0.14), 0 8px 24px -5px rgba(137, 6, 32, 0.08), inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1.5px 0 rgba(137, 6, 32, 0.14)",
-                WebkitBackfaceVisibility: "hidden",
-                backfaceVisibility: "hidden",
-                transform: "translateZ(0)"
               }}
-              className="w-full max-w-[470px] xl:max-w-[500px] rounded-[26px] p-5 sm:p-5.5 border border-white/85 ring-1 ring-black/[0.04]"
+              className="w-full max-w-[470px] xl:max-w-[500px] rounded-[26px] p-5 sm:p-5.5 border border-white/85 ring-1 ring-black/[0.04] will-change-[transform,opacity]"
             >
               
               {/* Card Top Header */}
@@ -582,7 +741,7 @@ export default function Waitlist() {
                   >
                     <Bell className="w-3.5 h-3.5" />
                   </motion.button>
-                  <div className="w-6 h-6 rounded-md bg-white/70 backdrop-blur-sm flex items-center justify-center text-[#2C0703] font-black text-[10px] border border-white/80 shadow-2xs">
+                  <div className="w-6 h-6 rounded-md bg-white/80 flex items-center justify-center text-[#2C0703] font-black text-[10px] border border-white/80 shadow-2xs">
                     JD
                   </div>
                 </div>
@@ -610,12 +769,10 @@ export default function Waitlist() {
                       delay: 0.3 + idx * 0.12
                     }}
                     style={{
-                      background: "rgba(255, 255, 255, 0.82)",
+                      background: "rgba(255, 255, 255, 0.86)",
                       boxShadow: "0 4px 16px -2px rgba(43, 7, 5, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)",
-                      WebkitBackfaceVisibility: "hidden",
-                      backfaceVisibility: "hidden"
                     }}
-                    className="rounded-[16px] border border-white/90 p-3.5 hover:bg-white/95 hover:border-white transition-colors space-y-2.5"
+                    className="rounded-[16px] border border-white/90 p-3.5 hover:bg-white/95 hover:border-white transition-colors space-y-2.5 will-change-transform"
                   >
                     {/* Lead Card Header */}
                     <div className="flex items-center justify-between gap-2">
@@ -716,39 +873,17 @@ export default function Waitlist() {
           3. VALUE PILLARS SECTION (Bubbly Scroll-In Stagger)
       ───────────────────────────────────────────────────────────── */}
       <section id="pillars" className="py-20 bg-[#FAF6F3] border-y border-[#EFE8E1] relative overflow-hidden">
-        
-        {/* Top-Left Ambient Red Orb */}
-        <motion.div 
-          animate={{ scale: [1, 1.08, 1], x: [0, 15, 0], y: [0, -12, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.30) 0%, rgba(182, 70, 95, 0.16) 42%, rgba(218, 159, 147, 0.08) 65%, transparent 85%)",
-            filter: "blur(95px)",
-            WebkitFilter: "blur(95px)"
-          }}
-          className="absolute top-2 left-2 sm:left-6 lg:left-12 w-[460px] h-[380px] rounded-full pointer-events-none" 
-        />
-
-        {/* Bottom-Right Ambient Red Orb */}
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], x: [0, -18, 0], y: [0, 14, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.34) 0%, rgba(182, 70, 95, 0.18) 42%, rgba(218, 159, 147, 0.09) 65%, transparent 85%)",
-            filter: "blur(100px)",
-            WebkitFilter: "blur(100px)"
-          }}
-          className="absolute -bottom-8 right-2 sm:right-6 lg:right-12 w-[520px] h-[420px] rounded-full pointer-events-none" 
-        />
+        <AmbientOrb variant="topLeft" />
+        <AmbientOrb variant="bottomRight" />
 
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
           
           <motion.div 
             initial={{ opacity: 0, y: 30, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.35 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ type: "spring", stiffness: 110, damping: 16 }}
-            className="max-w-3xl mx-auto text-center space-y-3 mb-16"
+            className="max-w-3xl mx-auto text-center space-y-3 mb-16 will-change-[transform,opacity]"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
               Built for Digital Agencies
@@ -762,34 +897,32 @@ export default function Waitlist() {
             {PILLARS.map((pillar, idx) => (
               <motion.div
                 key={pillar.title}
-                initial={{ opacity: 0, y: 45, scale: 0.92 }}
+                initial={{ opacity: 0, y: 40, scale: 0.93 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   type: "spring",
                   stiffness: 115,
                   damping: 14,
-                  delay: idx * 0.12
+                  delay: idx * 0.1
                 }}
                 whileHover={{
                   y: -6,
                   scale: 1.025,
-                  boxShadow: "0 20px 40px -15px rgba(44, 7, 3, 0.08)",
-                  borderColor: "rgba(255, 255, 255, 1)",
                   transition: TACTILE_SPRING
                 }}
                 style={{
-                  background: "rgba(255, 255, 255, 0.72)",
-                  backdropFilter: "blur(14px)",
-                  WebkitBackdropFilter: "blur(14px)",
+                  background: "rgba(255, 255, 255, 0.78)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
                   boxShadow: "0 10px 30px -10px rgba(44, 7, 3, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)"
                 }}
-                className="rounded-[24px] p-8 border border-white/85 space-y-4 transition-all cursor-default"
+                className="rounded-[24px] p-8 border border-white/85 hover:border-white hover:shadow-[0_20px_40px_-15px_rgba(44,7,3,0.08)] transition-[border-color,box-shadow] duration-200 space-y-4 cursor-default will-change-[transform,opacity]"
               >
                 <motion.div 
                   whileHover={{ scale: 1.15, rotate: [-4, 4, -2, 0] }}
                   transition={{ duration: 0.35 }}
-                  className="w-12 h-12 rounded-[14px] bg-white border border-[#EAE2D9] flex items-center justify-center text-[#890620] shadow-2xs"
+                  className="w-12 h-12 rounded-[14px] bg-white border border-[#EAE2D9] flex items-center justify-center text-[#890620] shadow-2xs will-change-transform"
                 >
                   <pillar.icon className="w-6 h-6 stroke-[1.75]" />
                 </motion.div>
@@ -806,199 +939,23 @@ export default function Waitlist() {
       {/* ─────────────────────────────────────────────────────────────
           4. AGENCY CLIENT REVENUE SIMULATOR (Translucent Frosted Glass + Animated Sliders & Numbers)
       ───────────────────────────────────────────────────────────── */}
-      <section id="roi" ref={roiRef} className="py-24 bg-[#FAF6F3] relative overflow-hidden">
-        
-        {/* Top-Left Ambient Red Orb */}
-        <motion.div 
-          animate={{ scale: [1, 1.08, 1], x: [0, 15, 0], y: [0, -12, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.30) 0%, rgba(182, 70, 95, 0.16) 42%, rgba(218, 159, 147, 0.08) 65%, transparent 85%)",
-            filter: "blur(95px)",
-            WebkitFilter: "blur(95px)"
-          }}
-          className="absolute top-2 left-2 sm:left-6 lg:left-12 w-[460px] h-[380px] rounded-full pointer-events-none" 
-        />
-
-        <div className="max-w-4xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
-          
-          {/* Frosted Glass Card (Bubbly Scroll Pop-In) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 50, scale: 0.92 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            onViewportEnter={triggerRoiAnimation}
-            transition={{ type: "spring", stiffness: 95, damping: 15 }}
-            style={{
-              background: "linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.28) 48%, rgba(245, 230, 230, 0.32) 75%, rgba(137, 6, 32, 0.16) 100%)",
-              backdropFilter: "blur(28px) saturate(180%)",
-              WebkitBackdropFilter: "blur(28px) saturate(180%)",
-              boxShadow: "0 30px 70px -15px rgba(43, 7, 5, 0.14), 0 10px 25px -5px rgba(137, 6, 32, 0.08), inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1.5px 2px 0 rgba(137, 6, 32, 0.18)"
-            }}
-            className="rounded-[32px] p-8 sm:p-12 border border-white/80 ring-1 ring-black/[0.04] space-y-9 transition-all duration-300"
-          >
-            
-            <div className="text-center space-y-2.5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2C0703] tracking-tight">
-                Agency Client Revenue Simulator
-              </h2>
-              <p className="text-sm sm:text-base text-[#4A3E3B] max-w-xl mx-auto font-medium">
-                See what capturing just 2–3 high-intent social conversations per month does for your bottom line.
-              </p>
-            </div>
-
-            {/* Sliders Container (Animates from 0 to target values on view) */}
-            <div className="space-y-7 pt-2">
-              
-              {/* Slider 1: Deal Value */}
-              <div className="space-y-2.5">
-                <div className="flex justify-between items-center text-sm font-semibold">
-                  <span className="text-[#2C0703]">Average Client Deal Value:</span>
-                  <span 
-                    ref={dealBadgeRef}
-                    className="text-[#890620] text-base font-bold bg-white/85 px-4 py-1 rounded-full border border-white shadow-2xs backdrop-blur-md tabular-nums inline-block"
-                  >
-                    ${dealSize.toLocaleString()}
-                  </span>
-                </div>
-                <input 
-                  ref={dealInputRef}
-                  type="range"
-                  min={0}
-                  max={15000}
-                  step={isIntroComplete ? 100 : "any"}
-                  defaultValue={0}
-                  value={isIntroComplete ? dealSize : undefined}
-                  onChange={(e) => handleDealSizeChange(Number(e.target.value))}
-                  onPointerDown={stopAutomatedAnimation}
-                  onTouchStart={stopAutomatedAnimation}
-                  style={{
-                    background: isIntroComplete
-                      ? `linear-gradient(to right, #890620 0%, #890620 ${dealPercent}%, rgba(44, 7, 3, 0.08) ${dealPercent}%, rgba(44, 7, 3, 0.08) 100%)`
-                      : `linear-gradient(to right, #890620 0%, #890620 0%, rgba(44, 7, 3, 0.08) 0%, rgba(44, 7, 3, 0.08) 100%)`
-                  }}
-                  className="w-full accent-[#890620] cursor-pointer h-2.5 rounded-lg border border-white/60 shadow-inner backdrop-blur-sm transition-all"
-                />
-                <div className="flex justify-between text-[12px] text-[#5A4D4A] font-medium">
-                  <span>$500 (Retainer)</span>
-                  <span>$8,000 (Website)</span>
-                  <span>$15,000 (Full Sprint)</span>
-                </div>
-              </div>
-
-              {/* Slider 2: Target Clients */}
-              <div className="space-y-2.5">
-                <div className="flex justify-between items-center text-sm font-semibold">
-                  <span className="text-[#2C0703]">Target New Clients / Month:</span>
-                  <span 
-                    ref={clientBadgeRef}
-                    className="text-[#890620] text-base font-bold bg-white/85 px-4 py-1 rounded-full border border-white shadow-2xs backdrop-blur-md tabular-nums inline-block"
-                  >
-                    {targetClients} {targetClients === 1 ? "client" : "clients"}
-                  </span>
-                </div>
-                <input 
-                  ref={clientInputRef}
-                  type="range"
-                  min={0}
-                  max={15}
-                  step={isIntroComplete ? 1 : "any"}
-                  defaultValue={0}
-                  value={isIntroComplete ? targetClients : undefined}
-                  onChange={(e) => handleTargetClientsChange(Number(e.target.value))}
-                  onPointerDown={stopAutomatedAnimation}
-                  onTouchStart={stopAutomatedAnimation}
-                  style={{
-                    background: isIntroComplete
-                      ? `linear-gradient(to right, #890620 0%, #890620 ${clientPercent}%, rgba(44, 7, 3, 0.08) ${clientPercent}%, rgba(44, 7, 3, 0.08) 100%)`
-                      : `linear-gradient(to right, #890620 0%, #890620 0%, rgba(44, 7, 3, 0.08) 0%, rgba(44, 7, 3, 0.08) 100%)`
-                  }}
-                  className="w-full accent-[#890620] cursor-pointer h-2.5 rounded-lg border border-white/60 shadow-inner backdrop-blur-sm transition-all"
-                />
-                <div className="flex justify-between text-[12px] text-[#5A4D4A] font-medium">
-                  <span>1 client</span>
-                  <span>8 clients</span>
-                  <span>15 clients</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Frosted Result Output Card (Live Number Count-Up from $0 -> $13,500) */}
-            <motion.div 
-              initial={{ opacity: 0, y: 25, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ type: "spring", stiffness: 110, damping: 15, delay: 0.2 }}
-              style={{
-                background: "linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.40) 55%, rgba(137, 6, 32, 0.10) 100%)",
-                backdropFilter: "blur(20px)",
-                WebkitBackdropFilter: "blur(20px)",
-                boxShadow: "0 15px 35px -5px rgba(43, 7, 5, 0.08), inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 1px 0 rgba(137, 6, 32, 0.12)"
-              }}
-              className="rounded-[24px] p-6 sm:p-7 border border-white/90 ring-1 ring-black/[0.03] flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left"
-            >
-              <div>
-                <span className="text-xs text-[#5A4D4A] font-semibold uppercase tracking-wider">
-                  Projected New Monthly Pipeline
-                </span>
-                <div className="text-3xl sm:text-4xl font-black text-[#2C0703] pt-1 tabular-nums">
-                  <span ref={pipelineValRef}>${displayPipeline.toLocaleString()}</span> <span className="text-xs font-normal text-[#5A4D4A]">/ month</span>
-                </div>
-              </div>
-
-              <motion.button
-                type="button"
-                onClick={focusHeroInput}
-                whileHover={{ scale: 1.04, boxShadow: "0 8px 24px -4px rgba(137, 6, 32, 0.4)" }}
-                whileTap={{ scale: 0.95 }}
-                transition={TACTILE_SPRING}
-                className="px-7 py-3.5 rounded-full bg-[#890620] hover:bg-[#700418] text-white text-sm font-bold tracking-[-0.01em] transition-colors shadow-sm cursor-pointer"
-              >
-                Join Waitlist →
-              </motion.button>
-            </motion.div>
-
-          </motion.div>
-        </div>
-      </section>
+      <RoiSimulator onJoinClick={focusHeroInput} />
 
       {/* ─────────────────────────────────────────────────────────────
           5. HOW IT WORKS (Bubbly Stagger + Spring Pop Numbers)
       ───────────────────────────────────────────────────────────── */}
       <section id="how-it-works" className="py-20 bg-[#FAF6F3] border-t border-[#EFE8E1] relative overflow-hidden">
-        
-        {/* Top-Left Ambient Red Orb */}
-        <motion.div 
-          animate={{ scale: [1, 1.08, 1], x: [0, 15, 0], y: [0, -12, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.30) 0%, rgba(182, 70, 95, 0.16) 42%, rgba(218, 159, 147, 0.08) 65%, transparent 85%)",
-            filter: "blur(95px)",
-            WebkitFilter: "blur(95px)"
-          }}
-          className="absolute top-2 left-2 sm:left-6 lg:left-12 w-[460px] h-[380px] rounded-full pointer-events-none" 
-        />
-
-        {/* Bottom-Right Ambient Red Orb */}
-        <motion.div 
-          animate={{ scale: [1, 1.1, 1], x: [0, -18, 0], y: [0, 14, 0] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          style={{
-            background: "radial-gradient(circle, rgba(137, 6, 32, 0.34) 0%, rgba(182, 70, 95, 0.18) 42%, rgba(218, 159, 147, 0.09) 65%, transparent 85%)",
-            filter: "blur(100px)",
-            WebkitFilter: "blur(100px)"
-          }}
-          className="absolute -bottom-8 right-2 sm:right-6 lg:right-12 w-[520px] h-[420px] rounded-full pointer-events-none" 
-        />
+        <AmbientOrb variant="topLeft" />
+        <AmbientOrb variant="bottomRight" />
 
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
           
           <motion.div 
             initial={{ opacity: 0, y: 30, scale: 0.96 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.35 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ type: "spring", stiffness: 110, damping: 16 }}
-            className="max-w-3xl mx-auto text-center space-y-3 mb-16"
+            className="max-w-3xl mx-auto text-center space-y-3 mb-16 will-change-[transform,opacity]"
           >
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
               How It Works
@@ -1012,36 +969,34 @@ export default function Waitlist() {
             {STEPS.map((step, idx) => (
               <motion.div
                 key={step.num}
-                initial={{ opacity: 0, y: 45, scale: 0.92 }}
+                initial={{ opacity: 0, y: 40, scale: 0.93 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{
                   type: "spring",
                   stiffness: 115,
                   damping: 14,
-                  delay: idx * 0.12
+                  delay: idx * 0.1
                 }}
                 whileHover={{
                   y: -6,
                   scale: 1.025,
-                  boxShadow: "0 20px 40px -15px rgba(44, 7, 3, 0.08)",
-                  borderColor: "rgba(255, 255, 255, 1)",
                   transition: TACTILE_SPRING
                 }}
                 style={{
-                  background: "rgba(255, 255, 255, 0.72)",
-                  backdropFilter: "blur(14px)",
-                  WebkitBackdropFilter: "blur(14px)",
+                  background: "rgba(255, 255, 255, 0.78)",
+                  backdropFilter: "blur(12px)",
+                  WebkitBackdropFilter: "blur(12px)",
                   boxShadow: "0 10px 30px -10px rgba(44, 7, 3, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)"
                 }}
-                className="rounded-[24px] p-8 border border-white/85 space-y-4 transition-all cursor-default"
+                className="rounded-[24px] p-8 border border-white/85 hover:border-white hover:shadow-[0_20px_40px_-15px_rgba(44,7,3,0.08)] transition-[border-color,box-shadow] duration-200 space-y-4 cursor-default will-change-[transform,opacity]"
               >
                 <motion.span 
                   initial={{ scale: 0, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 0.35 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ type: "spring", stiffness: 160, damping: 11, delay: 0.1 + idx * 0.12 }}
-                  className="text-3xl font-black text-[#890620] block select-none"
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ type: "spring", stiffness: 160, damping: 11, delay: 0.1 + idx * 0.1 }}
+                  className="text-3xl font-black text-[#890620] block select-none will-change-[transform,opacity]"
                 >
                   {step.num}
                 </motion.span>
@@ -1081,5 +1036,6 @@ export default function Waitlist() {
       </motion.footer>
 
     </div>
+    </MotionConfig>
   );
 }
