@@ -89,7 +89,7 @@ export default function Privacy() {
               3. Data Storage & Security
             </h2>
             <p className="text-sm sm:text-[15px] text-[#5A4D4A] leading-relaxed">
-              We use Supabase and industry-standard security controls to protect
+              We use encrypted storage and industry-standard security controls to protect
               your data. While we apply reasonable safeguards, no method of
               electronic transmission or storage is 100% secure.
             </p>
@@ -110,7 +110,7 @@ export default function Privacy() {
               5. Third-Party Services
             </h2>
             <p className="text-sm sm:text-[15px] text-[#5A4D4A] leading-relaxed">
-              We rely on trusted infrastructure providers such as Supabase for
+              We rely on trusted cloud infrastructure providers for
               waitlist data management. These providers maintain their own
               privacy policies governing their handling of data.
             </p>

@@ -36,9 +36,6 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: "https://hmfrrmvppjvlcylttcfx.supabase.co"
-          VITE_SUPABASE_ANON_KEY: "sb_publishable_K05rJv3JzWNFxUqcAOGeDQ_j6nZOzPO"
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v4

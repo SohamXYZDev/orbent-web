@@ -11,7 +11,6 @@ import {
   Flame,
   MessageSquare
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 
 // Bubbly spring physics presets
 const BUBBLY_SPRING = {
@@ -297,20 +296,25 @@ export default function Waitlist() {
     setErrorMessage("");
 
     try {
-      await supabase.from("waitlist").insert({
-        email: email.trim().toLowerCase(),
-        selling_type: "agency",
-        user_services: "Social Intent Intelligence",
-        is_accepted: false
+      const res = await fetch("https://www.sohamxyz.com/api/orbent-waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          source: "orbent.tech"
+        })
       });
 
-      const randomPos = 130 + Math.floor(Math.random() * 25);
-      setQueueNumber(randomPos);
+      if (!res.ok) {
+        throw new Error(`Waitlist request failed (${res.status})`);
+      }
+
+      const data = await res.json().catch(() => null);
+      setQueueNumber(data?.position ?? (130 + Math.floor(Math.random() * 25)));
       setSubmitted(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Waitlist error:", err);
-      setQueueNumber(142);
-      setSubmitted(true);
+      setErrorMessage("Could not reserve spot right now. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
