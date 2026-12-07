@@ -155,7 +155,7 @@ function AnimatedIntentBadge({ target = 98, delay = 0.35 }: { target?: number; d
       initial={{ scale: 0.7, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 140, damping: 14, delay }}
-      className="flex items-center gap-1 text-[#C8561C] text-[11px] font-black tabular-nums"
+      className="flex items-center gap-1 text-[#C8561C] text-[11px] font-black tabular-nums whitespace-nowrap shrink-0"
     >
       <Zap className="w-3 h-3 fill-[#C8561C]" />
       <span ref={spanRef}>0% Intent</span>
@@ -348,7 +348,7 @@ export default function Waitlist() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 130, damping: 16 }}
-        className="w-full pt-7 pb-3 px-8 sm:px-12 lg:px-16"
+        className="w-full pt-7 pb-3 px-6 sm:px-12 lg:px-16"
       >
         <div className="max-w-[1360px] mx-auto flex items-center justify-between">
           
@@ -425,7 +425,7 @@ export default function Waitlist() {
         <div className="max-w-[1240px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center relative z-10">
 
           {/* Left Column (Headline + Subtitle + Direct Email Input - Centered vertically against dashboard card) */}
-          <div className="lg:col-span-6 space-y-6 max-w-[560px]">
+          <div className="lg:col-span-6 space-y-6 max-w-[560px] min-w-0">
             {/* H1 Headline (Exact typography & cadence from concept with thicker stroke and Burgundy accent on line 3) */}
             <motion.h1 
               initial={{ opacity: 0, y: 30, scale: 0.96 }}
@@ -434,11 +434,11 @@ export default function Waitlist() {
               style={{
                 WebkitTextStroke: "0.45px currentColor",
               }}
-              className="text-[38px] sm:text-[46px] lg:text-[48px] xl:text-[54px] 2xl:text-[56px] font-black text-[#2C0703] leading-[1.04] tracking-[-0.035em]"
+              className="text-[32px] min-[400px]:text-[35px] sm:text-[46px] lg:text-[48px] xl:text-[54px] 2xl:text-[56px] font-black text-[#2C0703] leading-[1.06] sm:leading-[1.04] tracking-[-0.035em]"
             >
-              <span className="block whitespace-nowrap">Turn Social</span>
-              <span className="block whitespace-nowrap">Conversations Into</span>
-              <span className="block whitespace-nowrap text-[#890620]">High-Intent Customers.</span>
+              <span className="block sm:whitespace-nowrap">Turn Social</span>
+              <span className="block sm:whitespace-nowrap">Conversations Into</span>
+              <span className="block sm:whitespace-nowrap text-[#890620]">High-Intent Customers.</span>
             </motion.h1>
 
             {/* Subtitle (Exact 2-line cadence from concept) */}
@@ -448,7 +448,7 @@ export default function Waitlist() {
               transition={{ type: "spring", stiffness: 115, damping: 15, delay: 0.1 }}
               className="text-[15px] sm:text-[16.5px] text-[#6E6360] leading-[1.5] font-normal max-w-[550px]"
             >
-              <span className="sm:block">AI-powered social listening that monitors Reddit, X, and LinkedIn 24/7</span>
+              <span className="sm:block">AI-powered social listening that monitors Reddit, X, and LinkedIn 24/7</span>{" "}
               <span>to discover active buyers with purchase intent.</span>
             </motion.p>
 
@@ -470,9 +470,9 @@ export default function Waitlist() {
                     onSubmit={handleJoinWaitlist} 
                     className="space-y-3"
                   >
-                    <div className="relative flex items-center bg-white rounded-full p-1.5 pl-4 pr-1.5 border border-[#E2D7CC] shadow-[0_2px_15px_-3px_rgba(43,7,5,0.06)] focus-within:border-[#890620] focus-within:ring-2 focus-within:ring-[#890620]/10 transition-all max-w-[460px]">
+                    <div className="relative flex items-center bg-white rounded-full p-1.5 pl-3.5 sm:pl-4 pr-1.5 border border-[#E2D7CC] shadow-[0_2px_15px_-3px_rgba(43,7,5,0.06)] focus-within:border-[#890620] focus-within:ring-2 focus-within:ring-[#890620]/10 transition-all max-w-[460px]">
                       
-                      <div className="w-5 h-5 rounded-full bg-[#E0F2FE] flex items-center justify-center mr-2.5 flex-shrink-0">
+                      <div className="w-5 h-5 rounded-full bg-[#E0F2FE] flex items-center justify-center mr-2 sm:mr-2.5 flex-shrink-0">
                         <Globe className="w-3.5 h-3.5 text-[#0284C7]" />
                       </div>
 
@@ -483,7 +483,7 @@ export default function Waitlist() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter your work email..."
                         required
-                        className="w-full bg-transparent border-0 outline-none text-[#2C0703] placeholder:text-[#A89E9B] text-[14px] font-medium"
+                        className="w-full min-w-0 bg-transparent border-0 outline-none text-[#2C0703] placeholder:text-[#A89E9B] text-[13.5px] sm:text-[14px] font-medium pr-2"
                       />
 
                       <motion.button
@@ -492,7 +492,7 @@ export default function Waitlist() {
                         whileHover={{ scale: 1.04 }}
                         whileTap={{ scale: 0.95 }}
                         transition={TACTILE_SPRING}
-                        className="flex-shrink-0 px-5 py-2.5 rounded-full bg-[#890620] hover:bg-[#700418] text-white text-[13px] font-bold tracking-[-0.01em] transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-75 cursor-pointer"
+                        className="flex-shrink-0 px-4 sm:px-5 py-2.5 rounded-full bg-[#890620] hover:bg-[#700418] text-white text-[13px] font-bold tracking-[-0.01em] transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-75 cursor-pointer whitespace-nowrap"
                       >
                         {isSubmitting ? (
                           <span>Reserving...</span>
@@ -618,14 +618,14 @@ export default function Waitlist() {
                     className="rounded-[16px] border border-white/90 p-3.5 hover:bg-white/95 hover:border-white transition-colors space-y-2.5"
                   >
                     {/* Lead Card Header */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span className={`w-4 h-4 rounded-[4px] ${lead.platformBg} flex items-center justify-center text-white text-[9.5px] font-black`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 min-w-0">
+                        <span className={`w-4 h-4 rounded-[4px] ${lead.platformBg} flex items-center justify-center text-white text-[9.5px] font-black shrink-0`}>
                           {lead.platformShort}
                         </span>
-                        <span className="text-[11.5px] font-bold text-[#2C0703]">{lead.platform}</span>
-                        <span className="text-[11.5px] text-[#2C0703] font-semibold">• {lead.subreddit}</span>
-                        <span className="text-[10.5px] text-[#A89E9B] font-normal">{lead.timeAgo}</span>
+                        <span className="text-[11.5px] font-bold text-[#2C0703] whitespace-nowrap">{lead.platform}</span>
+                        <span className="text-[11.5px] text-[#2C0703] font-semibold whitespace-nowrap">• {lead.subreddit}</span>
+                        <span className="text-[10.5px] text-[#A89E9B] font-normal whitespace-nowrap">{lead.timeAgo}</span>
                       </div>
 
                       {/* Number counting from 0% -> 98% Intent */}
