@@ -312,7 +312,7 @@ const RoiSimulator = React.memo(function RoiSimulator({ onJoinClick }: { onJoinC
   };
 
   return (
-    <section id="roi" className="py-24 bg-[#FAF6F3] relative overflow-hidden">
+    <section id="roi" className="py-24 relative">
       <AmbientOrb variant="topLeft" />
 
       <div className="max-w-4xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
@@ -510,7 +510,7 @@ export default function Waitlist() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#FAF6F3] text-[#2C0703] selection:bg-[#890620] selection:text-white font-['Plus_Jakarta_Sans',sans-serif] antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAF6F3] text-[#2C0703] selection:bg-[#890620] selection:text-white font-['Plus_Jakarta_Sans',sans-serif] antialiased overflow-x-clip">
       
       {/* ─────────────────────────────────────────────────────────────
           1. NAVBAR (Bubbly Mount Animation)
@@ -579,7 +579,7 @@ export default function Waitlist() {
       {/* ─────────────────────────────────────────────────────────────
           2. HERO SECTION (Bubbly Cascading Springs)
       ───────────────────────────────────────────────────────────── */}
-      <section className="pt-4 sm:pt-6 pb-14 lg:pb-20 px-6 sm:px-10 lg:px-12 relative overflow-hidden">
+      <section className="pt-4 sm:pt-6 pb-14 lg:pb-20 px-6 sm:px-10 lg:px-12 relative">
         
         {/* Bottom-Right Ambient Red Orb (Behind Slanted Dashboard Card) */}
         <AmbientOrb variant="bottomRight" />
@@ -872,7 +872,7 @@ export default function Waitlist() {
       {/* ─────────────────────────────────────────────────────────────
           3. VALUE PILLARS SECTION (Bubbly Scroll-In Stagger)
       ───────────────────────────────────────────────────────────── */}
-      <section id="pillars" className="py-20 bg-[#FAF6F3] border-y border-[#EFE8E1] relative overflow-hidden">
+      <section id="pillars" className="py-20 relative">
         <AmbientOrb variant="topLeft" />
         <AmbientOrb variant="bottomRight" />
 
@@ -944,7 +944,7 @@ export default function Waitlist() {
       {/* ─────────────────────────────────────────────────────────────
           5. HOW IT WORKS (Bubbly Stagger + Spring Pop Numbers)
       ───────────────────────────────────────────────────────────── */}
-      <section id="how-it-works" className="py-20 bg-[#FAF6F3] border-t border-[#EFE8E1] relative overflow-hidden">
+      <section id="how-it-works" className="py-20 relative">
         <AmbientOrb variant="topLeft" />
         <AmbientOrb variant="bottomRight" />
 
@@ -1019,7 +1019,7 @@ export default function Waitlist() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ type: "spring", stiffness: 100, damping: 16 }}
-        className="py-12 bg-[#FAF6F3] border-t border-[#EAE2D9] text-xs text-[#736865]"
+        className="py-12 relative z-10 border-t border-[#EAE2D9]/60 text-xs text-[#736865]"
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
