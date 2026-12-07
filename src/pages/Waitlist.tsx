@@ -167,7 +167,7 @@ export default function Waitlist() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [queueNumber, setQueueNumber] = useState<number>(142);
+  const [queueNumber, setQueueNumber] = useState<number>(151);
   const [errorMessage, setErrorMessage] = useState("");
   const [activeDraftLeadId, setActiveDraftLeadId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -310,7 +310,7 @@ export default function Waitlist() {
       }
 
       const data = await res.json().catch(() => null);
-      setQueueNumber(data?.position ?? (130 + Math.floor(Math.random() * 25)));
+      setQueueNumber(data?.position ?? 151);
       setSubmitted(true);
     } catch (err: unknown) {
       console.error("Waitlist error:", err);
@@ -522,14 +522,14 @@ export default function Waitlist() {
                         <div className="w-6 h-6 rounded-full bg-[#E7F7EE] text-[#1B824B] flex items-center justify-center">
                           <CheckCircle2 className="w-4 h-4" />
                         </div>
-                        <span className="text-[13px] font-black text-[#2C0703]">You're on the priority waitlist!</span>
+                        <span className="text-[13px] font-black text-[#2C0703]">You're on the waitlist!</span>
                       </div>
                       <span className="text-[#C8561C] text-[11px] font-black">
                         #{queueNumber} in queue
                       </span>
                     </div>
                     <p className="text-[12px] text-[#736865] leading-relaxed">
-                      We're admitting agency cohorts weekly. We've reserved your founding partner rate for <em>{email}</em>.
+                      Thanks for joining — we've added <em>{email}</em> to our early access list and will notify you when access opens up.
                     </p>
                     <button 
                       type="button" 
