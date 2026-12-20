@@ -1,91 +1,72 @@
-import React from "react";
-import "./draftSections.css";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 
-interface FaqEntry {
-  question: string;
-  answer: string;
-}
-
-const FAQ_ITEMS: FaqEntry[] = [
+const FAQS = [
   {
-    question: "Does Orbent post or DM from our accounts?",
-    answer:
-      "No. Orbent is strictly read-only across Reddit, X, and LinkedIn, so your accounts are never connected to automated posting or exposed to platform bans.",
+    q: "Can Orbent get my LinkedIn account banned?",
+    a: "No. Everything runs 100% read-only—you never connect LinkedIn cookies or send automated bot DMs.",
   },
   {
-    question: "How does it filter out job seekers and other agencies?",
-    answer:
-      "Our semantic gatekeeper scores commercial intent from 0 to 10 and drops anything below 7.5, removing W2 resumes, student requests, and agency self-promotion before you see it.",
+    q: "How is this different from basic keyword alerts?",
+    a: "Keyword tools flood you with job seekers and self-promotion. Our buyer gatekeeper filters ~90% of noise before you see a lead.",
   },
   {
-    question: "How fast do qualified buyer threads arrive?",
-    answer:
-      "High-intent posts are scored within minutes of going live and delivered to your Slack channel or daily digest so you can reply while the conversation is still open.",
+    q: "How do I receive leads?",
+    a: "Direct Slack alerts or a clean Google Sheet with post URL, buyer quote, score, and a ready-to-send opener.",
   },
   {
-    question: "Why peer openers instead of cold pitch templates?",
-    answer:
-      "Founders on Reddit and X ignore obvious templates. Each opener references the exact problem the buyer described so your reply reads like a helpful peer.",
-  },
-  {
-    question: "What is included in the Founding Agency Partner tier?",
-    answer:
-      "You get full done-for-you channel setup, custom intent rules for your niche, Slack delivery, and direct onboarding for $500/mo while the three founding seats remain.",
-  },
-  {
-    question: "Can we sync qualified buyers into Smartlead?",
-    answer:
-      "Yes. The Enriched Email and Smartlead add-on resolves verified decision-maker emails where available and pushes them straight into your warm sequence.",
-  },
-  {
-    question: "Which agencies see the best return?",
-    answer:
-      "B2B service shops selling $3,000+ retainers (paid acquisition, technical SEO, Webflow, productized design, and custom software) where one closed client pays for the year.",
-  },
-  {
-    question: "When does Self-Serve Phase 2 open?",
-    answer:
-      "Curated Niche Packs launch after the founding agency cohort is settled. Joining the waitlist now reserves early access at $120/mo.",
+    q: "Can we test lead quality before paying?",
+    a: "Yes. Join the waitlist and we will pull 5 live buyer threads matching your agency ICP first.",
   },
 ];
 
-export function FaqSection() {
-  return (
-    <section
-      id="faq"
-      className="orbent-grid-section"
-      style={{ paddingTop: "56px", paddingBottom: "24px" }}
-      aria-labelledby="faq-heading"
-    >
-      <div className="orbent-grid-left">
-        <h2
-          id="faq-heading"
-          data-reveal=""
-          style={{
-            fontSize: "27px",
-            fontWeight: 400,
-            lineHeight: 1.2,
-            letterSpacing: "-0.01em",
-            color: "var(--ink, #181715)",
-            margin: 0,
-          }}
-        >
-          Common questions
-        </h2>
-      </div>
+const SPRING = { type: "spring" as const, stiffness: 360, damping: 28 };
 
-      <div className="orbent-grid-right">
-        <div className="orbent-faq-columns">
-          {FAQ_ITEMS.map((item) => (
-            <p
-              key={item.question}
-              className="orbent-faq-item"
-              data-reveal=""
-            >
-              <span style={{ fontWeight: 500 }}>{item.question}</span>{" "}
-              <span style={{ fontWeight: 400 }}>{item.answer}</span>
-            </p>
-          ))}
+export function FaqSection() {
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  return (
+    <section id="faq" className="draft-section" style={{ paddingTop: 24 }}>
+      <div className="draft-wrap">
+        <h2 className="draft-h2">Quick answers</h2>
+        <div className="faq-list">
+          {FAQS.map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div key={item.q} className="faq-item">
+                <button
+                  type="button"
+                  className="faq-trigger"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                >
+                  <span>{item.q}</span>
+                  <motion.span
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={SPRING}
+                    style={{ display: "inline-flex", flexShrink: 0 }}
+                  >
+                    <ChevronDown size={18} />
+                  </motion.span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={SPRING}
+                      style={{ overflow: "hidden" }}
+                    >
+                      <p className="faq-body">{item.a}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,144 +1,158 @@
-import React from "react";
-import "./draftSections.css";
+import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 
-interface MenuItem {
-  name: string;
-  price: string;
-  description: string;
-}
-
-interface MenuGroup {
-  title: string;
-  items: MenuItem[];
-}
-
-const PRICING_GROUPS: MenuGroup[] = [
+const PLANS = [
   {
-    title: "Done-For-You",
+    name: "Founding Partner",
+    price: "$500",
+    period: "/mo",
+    note: "3 founding agency seats only.",
+    featured: true,
     items: [
-      {
-        name: "Founding Agency Partner (3 seats)",
-        price: "$500/mo",
-        description:
-          "Custom Reddit, X, and LinkedIn setup with daily Slack buyer alerts.",
-      },
-      {
-        name: "Standard DFY Pipeline",
-        price: "1,000/mo",
-        description:
-          "Full-volume intent scoring, custom disqualifiers, and peer openers.",
-      },
-      {
-        name: "Enriched Email & Smartlead Add-on",
-        price: "250/mo",
-        description:
-          "Verified work emails synced directly into your Smartlead campaigns.",
-      },
+      "Reddit, X & LinkedIn monitoring",
+      "Weekly Slack or Sheet delivery",
+      "Custom peer openers per thread",
     ],
+    cta: "Claim founding seat",
   },
   {
-    title: "Self-Serve (Phase 2)",
+    name: "Standard DFY",
+    price: "$1,000",
+    period: "/mo",
+    note: "Full done-for-you agency pipeline.",
+    featured: false,
     items: [
-      {
-        name: "Curated Niche Pack Waitlist",
-        price: "$120/mo",
-        description:
-          "Self-serve buyer feed for one agency niche across all three channels.",
-      },
+      "Custom Boolean + deep scoring",
+      "Verified email enrichment",
+      "Smartlead campaign sync",
     ],
+    cta: "Join waitlist",
+  },
+  {
+    name: "Self-Serve",
+    price: "$120",
+    period: "/mo",
+    note: "Curated niche packs (Phase 2).",
+    featured: false,
+    items: [
+      "Pre-vetted B2B niche feeds",
+      "Daily Slack & email digest",
+      "Zero setup required",
+    ],
+    cta: "Reserve early access",
   },
 ];
 
-export function PricingSection() {
+const SPRING = { type: "spring" as const, stiffness: 360, damping: 28 };
+
+export function PricingSection({ onSelectPlan }: { onSelectPlan?: () => void }) {
   return (
-    <section
-      id="pricing"
-      className="orbent-grid-section"
-      style={{ paddingTop: "72px", paddingBottom: "72px" }}
-      aria-labelledby="pricing-heading"
-    >
-      <div className="orbent-grid-left">
-        <h2
-          id="pricing-heading"
-          data-reveal=""
-          style={{
-            fontSize: "27px",
-            fontWeight: 400,
-            lineHeight: 1.2,
-            letterSpacing: "-0.01em",
-            color: "var(--ink, #181715)",
-            margin: 0,
-          }}
+    <section id="pricing" className="draft-section">
+      <div className="draft-wrap">
+        <motion.div
+          initial={{ opacity: 1, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={SPRING}
         >
-          Founding pricing
-        </h2>
-      </div>
+          <h2 className="draft-h2">Simple, transparent pricing</h2>
+          <p className="draft-lead">
+            One closed agency project pays for a full year of Orbent.
+          </p>
+        </motion.div>
 
-      <div className="orbent-grid-right">
-        <div className="orbent-pricing-columns">
-          {PRICING_GROUPS.map((group) => (
-            <div key={group.title} data-reveal="">
-              <h3
-                style={{
-                  fontSize: "20px",
-                  fontWeight: 500,
-                  lineHeight: 1.25,
-                  color: "var(--ink, #181715)",
-                  margin: "0 0 24px 0",
-                }}
-              >
-                {group.title}
-              </h3>
-
+        <div className="pr-grid">
+          {PLANS.map((plan, idx) => (
+            <motion.div
+              key={plan.name}
+              className={`pr-card ${plan.featured ? "pr-card-featured" : ""}`}
+              initial={{ opacity: 1, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ ...SPRING, delay: idx * 0.06 }}
+            >
               <div>
-                {group.items.map((item) => (
-                  <div key={item.name} className="orbent-pricing-row">
-                    <div
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <h3
+                    style={{
+                      margin: 0,
+                      fontFamily: "var(--font-display)",
+                      fontWeight: 800,
+                      fontSize: 19,
+                    }}
+                  >
+                    {plan.name}
+                  </h3>
+                  {plan.featured && (
+                    <span className="ui-chip-good">3 seats</span>
+                  )}
+                </div>
+
+                <div style={{ marginTop: 14, display: "flex", alignItems: "baseline", gap: 4 }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-display)",
+                      fontWeight: 800,
+                      fontSize: 36,
+                      letterSpacing: "-0.03em",
+                    }}
+                  >
+                    {plan.price}
+                  </span>
+                  <span style={{ fontSize: 15, color: "var(--muted)", fontWeight: 600 }}>
+                    {plan.period}
+                  </span>
+                </div>
+
+                <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--muted)" }}>
+                  {plan.note}
+                </p>
+
+                <ul
+                  style={{
+                    listStyle: "none",
+                    padding: 0,
+                    margin: "18px 0 0",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10,
+                  }}
+                >
+                  {plan.items.map((item) => (
+                    <li
+                      key={item}
                       style={{
                         display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "baseline",
-                        gap: "16px",
+                        alignItems: "center",
+                        gap: 8,
+                        fontSize: 14.5,
+                        color: "var(--ink)",
+                        fontWeight: 500,
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: "20px",
-                          fontWeight: 400,
-                          lineHeight: 1.35,
-                          color: "var(--ink, #181715)",
-                        }}
-                      >
-                        {item.name}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: "20px",
-                          fontWeight: 400,
-                          lineHeight: 1.35,
-                          color: "var(--ink, #181715)",
-                          fontVariantNumeric: "tabular-nums",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {item.price}
-                      </span>
-                    </div>
-                    <p
-                      style={{
-                        margin: "4px 0 0 0",
-                        fontSize: "16px",
-                        lineHeight: 1.45,
-                        color: "var(--ink, #181715)",
-                        maxWidth: "36ch",
-                      }}
-                    >
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
+                      <Check size={15} color="#890620" style={{ flexShrink: 0 }} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
+
+              <button
+                type="button"
+                onClick={onSelectPlan}
+                className={`tactile-btn ${plan.featured ? "" : "tactile-btn-light"}`}
+                style={{ width: "100%" }}
+              >
+                {plan.cta}
+              </button>
+            </motion.div>
           ))}
         </div>
       </div>

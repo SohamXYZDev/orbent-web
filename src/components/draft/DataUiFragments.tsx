@@ -1,262 +1,145 @@
-import React, { useState } from "react";
-import "./draftSections.css";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, XCircle } from "lucide-react";
 
-interface TriagePost {
+interface FeedRow {
   id: string;
   author: string;
-  channel: string;
+  platform: string;
+  quote: string;
   score: number;
+  tag: string;
   isBuyer: boolean;
-  reason: string;
-  excerpt: string;
 }
 
-const TRIAGE_POSTS: TriagePost[] = [
+const STREAM_ROWS: FeedRow[] = [
   {
     id: "kodesoft",
     author: "K Sundaram @ Kodesoft",
-    channel: "LinkedIn",
+    platform: "LinkedIn",
+    quote: "Looking for reliable small and mid-sized dev agencies for upcoming web and mobile builds.",
     score: 8.9,
+    tag: "Active RFP",
     isBuyer: true,
-    reason: "Active RFP",
-    excerpt:
-      "Evaluating B2B demand-gen agencies to take over paid + outbound before Q2.",
   },
   {
     id: "ottopk",
     author: "@OttoPK",
-    channel: "X",
+    platform: "X",
+    quote: "Already got environment stuff done and need a reliable dev to continue to update and maintain.",
     score: 8.4,
+    tag: "Vendor ask",
     isBuyer: true,
-    reason: "Vendor ask",
-    excerpt:
-      "Anyone recommend a technical Webflow + SEO shop that actually ships fast?",
   },
   {
-    id: "w2-resume",
-    author: "r/forhire · u/dev_lookup",
-    channel: "Reddit",
+    id: "w2-noise",
+    author: "Hiring Desk",
+    platform: "X",
+    quote: "REMOTE FULL-TIME REACT ENGINEER ($240K/yr) — apply via Careers page.",
     score: 1.8,
+    tag: "W2 Job Ad",
     isBuyer: false,
-    reason: "W2 job seeker",
-    excerpt:
-      "[For Hire] Junior React developer seeking full-time remote W2 role, $45/hr.",
   },
   {
-    id: "agency-promo",
-    author: "GrowthLab Agency",
-    channel: "LinkedIn",
+    id: "self-promo",
+    author: "GrowthShop",
+    platform: "LinkedIn",
+    quote: "Comment GROWTH for our cold email agency PDF! Zero upfront fees!",
     score: 1.2,
+    tag: "Self-promo",
     isBuyer: false,
-    reason: "Self-promo",
-    excerpt:
-      "We scaled 40 SaaS brands to $1M ARR! Comment GROWTH for our free playbook.",
-  },
-  {
-    id: "free-advice",
-    author: "@founder_notes",
-    channel: "X",
-    score: 3.1,
-    isBuyer: false,
-    reason: "No budget",
-    excerpt:
-      "What is everyone using for free cold-email reply tracking these days?",
   },
 ];
 
+const SPRING = { type: "spring" as const, stiffness: 380, damping: 28 };
+
 export function HeroDemoPanel() {
-  const [filterMode, setFilterMode] = useState<"filtered" | "all">("filtered");
-
-  const visiblePosts =
-    filterMode === "filtered"
-      ? TRIAGE_POSTS.filter((p) => p.isBuyer)
-      : TRIAGE_POSTS;
-
-  const droppedCount = TRIAGE_POSTS.filter((p) => !p.isBuyer).length;
+  const [filterMode, setFilterMode] = useState<"buyers" | "all">("buyers");
+  const visibleRows = filterMode === "buyers" ? STREAM_ROWS.filter((r) => r.isBuyer) : STREAM_ROWS;
 
   return (
-    <div
+    <motion.div
       data-ui="hero-triage"
-      style={{
-        width: "100%",
-        maxWidth: "420px",
-        backgroundColor: "#dcdcd6",
-        border: "1px solid #c9c9c1",
-        borderRadius: "14px",
-        padding: "14px",
-      }}
-      aria-label="Orbent live buyer triage preview"
+      className="ui-panel"
+      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={SPRING}
     >
       <div
         style={{
           display: "flex",
+          flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: "8px",
-          marginBottom: "10px",
+          gap: 10,
+          marginBottom: 14,
         }}
       >
-        <div
-          role="tablist"
-          aria-label="Triage view mode"
-          style={{
-            display: "inline-flex",
-            backgroundColor: "#e8e8e3",
-            border: "1px solid #d0d0c8",
-            borderRadius: "999px",
-            padding: "3px",
-            gap: "2px",
-          }}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filterMode === "all"}
-            onClick={() => setFilterMode("all")}
-            style={{
-              border: "none",
-              borderRadius: "999px",
-              padding: "5px 12px",
-              fontSize: "14px",
-              fontWeight: 500,
-              whiteSpace: "nowrap",
-              cursor: "pointer",
-              backgroundColor: filterMode === "all" ? "#1f201d" : "transparent",
-              color: filterMode === "all" ? "#ffffff" : "#55544e",
-              transition: "background-color 0.2s ease, color 0.2s ease",
-            }}
-          >
-            All posts
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filterMode === "filtered"}
-            onClick={() => setFilterMode("filtered")}
-            style={{
-              border: "none",
-              borderRadius: "999px",
-              padding: "5px 12px",
-              fontSize: "14px",
-              fontWeight: 500,
-              whiteSpace: "nowrap",
-              cursor: "pointer",
-              backgroundColor:
-                filterMode === "filtered" ? "#1f201d" : "transparent",
-              color: filterMode === "filtered" ? "#ffffff" : "#55544e",
-              transition: "background-color 0.2s ease, color 0.2s ease",
-            }}
-          >
-            Buyers &gt;= 7.5
-          </button>
-        </div>
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          fontSize: "14px",
-          color: "#55544e",
-          marginBottom: "8px",
-          padding: "0 2px",
-        }}
-      >
-        <span>
-          {filterMode === "filtered"
-            ? `${visiblePosts.length} buyers · ${droppedCount} noise dropped`
-            : `${TRIAGE_POSTS.length} raw posts · ${droppedCount} noise visible`}
-        </span>
-        <span style={{ fontVariantNumeric: "tabular-nums" }}>
-          {filterMode === "filtered" ? "Signal 100%" : "Noise 60%"}
-        </span>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {visiblePosts.map((post) => (
-          <div
-            key={post.id}
-            style={{
-              backgroundColor: post.isBuyer ? "#ffffff" : "#f5f5f2",
-              border: "1px solid #eaeaea",
-              borderRadius: "10px",
-              padding: "11px 12px",
-              opacity: post.isBuyer ? 1 : 0.82,
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "8px",
-                marginBottom: "4px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  minWidth: 0,
-                  overflow: "hidden",
-                }}
+        <div className="ui-segmented" role="tablist" aria-label="Filter stream">
+          {[
+            { id: "buyers" as const, label: "Buyers >= 7.5" },
+            { id: "all" as const, label: "All raw posts" },
+          ].map((tab) => {
+            const active = filterMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-active={active}
+                className="ui-seg-btn"
+                onClick={() => setFilterMode(tab.id)}
               >
-                <span
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#1f201d",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {post.author}
+                {active && (
+                  <motion.span
+                    layoutId="hero-filter-pill"
+                    className="ui-seg-pill"
+                    transition={SPRING}
+                  />
+                )}
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--muted)" }}>
+          {filterMode === "buyers" ? "2 buyers kept · 2 dropped" : "4 raw posts"}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {visibleRows.map((row) => (
+            <motion.div
+              key={row.id}
+              layout
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: row.isBuyer ? 1 : 0.72, y: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 24, scale: 0.94 }}
+              transition={SPRING}
+              className="ui-lead-card"
+            >
+              <div className="ui-lead-top">
+                <span className="ui-lead-who">
+                  {row.author}{" "}
+                  <span className="ui-lead-platform">· {row.platform}</span>
                 </span>
-                <span
-                  style={{
-                    fontSize: "14px",
-                    color: "#55544e",
-                    whiteSpace: "nowrap",
-                    flexShrink: 0,
-                  }}
-                >
-                  · {post.channel}
+                <span className={row.isBuyer ? "ui-chip-good" : "ui-chip-drop"}>
+                  {row.isBuyer ? (
+                    <CheckCircle2 size={12} style={{ display: "inline", marginRight: 4, verticalAlign: "-1px" }} />
+                  ) : (
+                    <XCircle size={12} style={{ display: "inline", marginRight: 4, verticalAlign: "-1px" }} />
+                  )}
+                  {row.score.toFixed(1)} · {row.tag}
                 </span>
               </div>
-
-              <span
-                style={{
-                  fontSize: "14px",
-                  fontWeight: 500,
-                  fontVariantNumeric: "tabular-nums",
-                  padding: "2px 8px",
-                  borderRadius: "999px",
-                  whiteSpace: "nowrap",
-                  flexShrink: 0,
-                  backgroundColor: post.isBuyer ? "#dcfae5" : "#fdecea",
-                  color: post.isBuyer ? "#04250e" : "#7a1d14",
-                }}
-              >
-                {post.score.toFixed(1)} · {post.reason}
-              </span>
-            </div>
-
-            <p
-              style={{
-                margin: 0,
-                fontSize: "14px",
-                lineHeight: 1.45,
-                color: "#1f201d",
-              }}
-            >
-              {post.excerpt}
-            </p>
-          </div>
-        ))}
+              <p className="ui-lead-quote">{row.quote}</p>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
-    </div>
+    </motion.div>
   );
 }
