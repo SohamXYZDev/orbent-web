@@ -32,7 +32,7 @@ const DEMO_LEADS = [
     id: "reddit_saas",
     platform: "Reddit",
     platformShort: "r/",
-    platformBg: "bg-[#FF4500]",
+    platformBg: "bg-[#B92B00]",
     subreddit: "r/SaaS",
     timeAgo: "8m ago",
     intent: 98,
@@ -44,7 +44,7 @@ const DEMO_LEADS = [
     id: "twitter_growth",
     platform: "X (Twitter)",
     platformShort: "𝕏",
-    platformBg: "bg-[#1D9BF0]",
+    platformBg: "bg-[#0C65A5]",
     subreddit: "@growth_lead",
     timeAgo: "14m ago",
     intent: 98,
@@ -354,6 +354,7 @@ const RoiSimulator = React.memo(function RoiSimulator({ onJoinClick }: { onJoinC
               <input
                 ref={dealInputRef}
                 type="range"
+                aria-label="Average Deal Size"
                 min={0}
                 max={15000}
                 step="any"
@@ -390,6 +391,7 @@ const RoiSimulator = React.memo(function RoiSimulator({ onJoinClick }: { onJoinC
               <input
                 ref={clientInputRef}
                 type="range"
+                aria-label="Target New Clients Per Month"
                 min={0}
                 max={15}
                 step="any"
@@ -576,6 +578,7 @@ export default function Waitlist() {
         </div>
       </motion.header>
 
+      <main>
       {/* ─────────────────────────────────────────────────────────────
           2. HERO SECTION (Bubbly Cascading Springs)
       ───────────────────────────────────────────────────────────── */}
@@ -734,6 +737,7 @@ export default function Waitlist() {
                 <div className="flex items-center gap-2">
                   <motion.button 
                     type="button" 
+                    aria-label="Jump to waitlist"
                     onClick={focusHeroInput} 
                     whileHover={{ scale: 1.15, rotate: 12 }}
                     whileTap={{ scale: 0.9 }}
@@ -1010,6 +1014,7 @@ export default function Waitlist() {
 
         </div>
       </section>
+      </main>
 
       {/* ─────────────────────────────────────────────────────────────
           6. CLEAN FOOTER (Smooth Spring Fade)
@@ -1024,7 +1029,21 @@ export default function Waitlist() {
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
             <span className="font-bold text-[#2C0703] text-sm">Orbent</span>
-            <span className="text-[11px] text-[#A89E9B] ml-2">© {new Date().getFullYear()} All rights reserved.</span>
+            <span className="text-[11px] text-[#A89E9B] ml-2">
+              © {new Date().getFullYear()} · Built by{" "}
+              <a href="https://www.sohamxyz.com/" rel="author" className="underline hover:text-[#2C0703]">
+                Soham Mitra
+              </a>{" "}
+              &amp;{" "}
+              <a
+                href="https://www.linkedin.com/in/parth-belwal-6b8124427/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[#2C0703]"
+              >
+                Parth Belwal
+              </a>
+            </span>
           </div>
 
           <div className="flex items-center gap-6">
