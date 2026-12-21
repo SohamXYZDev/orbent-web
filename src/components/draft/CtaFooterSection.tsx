@@ -36,7 +36,12 @@ export function CtaSection({ onJoinWaitlist }: { onJoinWaitlist?: () => void }) 
 export function FooterStrip() {
   return (
     <footer className="draft-wrap draft-footer">
-      <span>Orbent — Social Buyer Intelligence</span>
+      <span>
+        Orbent — Social Buyer Intelligence · Built by{" "}
+        <a href="https://www.sohamxyz.com/" rel="author">
+          Soham Mitra
+        </a>
+      </span>
       <nav className="draft-footer-links" aria-label="Footer">
         <a href="#how-it-works">How it works</a>
         <a href="#showcase">Showcase</a>
