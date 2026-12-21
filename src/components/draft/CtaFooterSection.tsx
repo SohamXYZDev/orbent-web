@@ -40,6 +40,14 @@ export function FooterStrip() {
         Orbent — Social Buyer Intelligence · Built by{" "}
         <a href="https://www.sohamxyz.com/" rel="author">
           Soham Mitra
+        </a>{" "}
+        &amp;{" "}
+        <a
+          href="https://www.linkedin.com/in/parth-belwal-6b8124427/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Parth Belwal
         </a>
       </span>
       <nav className="draft-footer-links" aria-label="Footer">
