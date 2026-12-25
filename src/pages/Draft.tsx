@@ -444,7 +444,7 @@ export default function OrbentDraft() {
               <motion.div
                 {...reveal(0.08)}
                 data-ui="orbent-competitor-proof"
-                className="min-h-[190px] rounded-[10px] bg-[#EFE6DF] p-6"
+                className="flex min-h-[210px] flex-col justify-between rounded-[10px] bg-[#EFE6DF] p-6"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-[20px] font-semibold text-[#2C0703]">
@@ -471,7 +471,7 @@ export default function OrbentDraft() {
               <motion.div
                 {...reveal(0.14)}
                 data-ui="orbent-noise-proof"
-                className="min-h-[190px] rounded-[10px] bg-[#EFE6DF] p-6"
+                className="flex min-h-[210px] flex-col justify-between rounded-[10px] bg-[#EFE6DF] p-6"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-[20px] font-semibold text-[#2C0703]">
@@ -535,7 +535,7 @@ export default function OrbentDraft() {
 
             <div
               data-ui="orbent-slack-ping"
-              className="min-h-[200px] rounded-[10px] bg-[#FAF6F3] p-6 lg:col-span-5"
+              className="flex min-h-[210px] flex-col justify-between rounded-[10px] bg-[#FAF6F3] p-6 lg:col-span-5"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[14px] font-semibold text-[#2C0703]">
