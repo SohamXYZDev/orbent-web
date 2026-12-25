@@ -184,14 +184,10 @@ function AmbientOrb({ variant }: { variant: "hero" | "roi" }) {
         repeat: Infinity,
         ease: "easeInOut",
       }}
-      style={{
-        background:
-          "radial-gradient(circle, rgba(137, 6, 32, 0.16) 0%, rgba(182, 70, 95, 0.08) 38%, rgba(218, 159, 147, 0.03) 62%, transparent 76%)",
-      }}
       className={
         isHero
-          ? "pointer-events-none absolute -top-12 right-0 h-[460px] w-[520px] rounded-full will-change-transform"
-          : "pointer-events-none absolute -bottom-16 -left-16 h-[440px] w-[480px] rounded-full will-change-transform"
+          ? "pointer-events-none absolute -top-12 right-0 h-[420px] w-[420px] rounded-full bg-[#890620]/[0.04] will-change-transform"
+          : "pointer-events-none absolute -bottom-16 -left-16 h-[380px] w-[380px] rounded-full bg-[#890620]/[0.04] will-change-transform"
       }
     />
   );
@@ -401,21 +397,21 @@ export default function Draft() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={BUBBLY_SPRING}
                   style={{
-                    fontSize: "clamp(36px, 4vw, 56px)",
-                    lineHeight: 1.05,
+                    fontSize: "clamp(30px, 3.6vw, 52px)",
+                    lineHeight: 1.06,
                     letterSpacing: "-0.035em",
                   }}
-                  className="max-w-[16ch] font-extrabold text-[#2C0703]"
+                  className="font-extrabold text-[#2C0703]"
                 >
-                  Turn social conversations into{" "}
-                  <span className="text-[#890620]">high-intent customers.</span>
+                  Turn social threads into{" "}
+                  <span className="text-[#890620]">high-intent buyers.</span>
                 </motion.h1>
 
                 <motion.p
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ ...BUBBLY_SPRING, delay: 0.08 }}
-                  className="mt-5 max-w-[48ch] text-[16px] leading-[1.6] text-[#6E6360]"
+                  className="mt-5 max-w-[48ch] text-[16px] leading-[1.6] text-[#2C0703]"
                 >
                   AI-powered social listening that monitors Reddit, X, and
                   LinkedIn 24/7 to surface active buyers with real purchase
@@ -825,8 +821,8 @@ export default function Draft() {
                       onClick={() => setActiveCapId(cap.id)}
                       className={`w-full cursor-pointer rounded-[20px] p-6 text-left transition-colors ${
                         active
-                          ? "bg-white ring-2 ring-[#890620]/25"
-                          : "bg-white/60 hover:bg-white"
+                          ? "bg-white"
+                          : "bg-[#F3ECE7] hover:bg-white"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-3">
@@ -918,47 +914,49 @@ export default function Draft() {
             id="how-it-works"
             className="mx-auto max-w-[1280px] px-6 py-16 md:px-10 md:py-24"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={BUBBLY_SPRING}
-              className="max-w-[54ch]"
-            >
-              <h2
-                style={{
-                  fontSize: "clamp(28px, 3.2vw, 36px)",
-                  lineHeight: 1.12,
-                  letterSpacing: "-0.03em",
-                }}
-                className="font-extrabold text-[#2C0703]"
+            <div className="grid items-start gap-10 lg:grid-cols-12">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={BUBBLY_SPRING}
+                className="lg:col-span-5"
               >
-                From live thread to warm reply in minutes
-              </h2>
-            </motion.div>
-
-            <div className="mt-10 grid gap-6 lg:grid-cols-3">
-              {WORKFLOW_STAGES.map((stage, idx) => (
-                <motion.div
-                  key={stage.tag}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ ...BUBBLY_SPRING, delay: idx * 0.08 }}
-                  whileHover={{ y: -4 }}
-                  className="rounded-[20px] bg-white p-7"
+                <h2
+                  style={{
+                    fontSize: "clamp(28px, 3.2vw, 36px)",
+                    lineHeight: 1.12,
+                    letterSpacing: "-0.03em",
+                  }}
+                  className="font-extrabold text-[#2C0703]"
                 >
-                  <span className="inline-flex rounded-full bg-[#890620]/10 px-3.5 py-1 text-[14px] font-bold text-[#890620]">
-                    {stage.tag}
-                  </span>
-                  <h3 className="mt-4 text-[20px] font-bold text-[#2C0703]">
-                    {stage.title}
-                  </h3>
-                  <p className="mt-2.5 text-[16px] leading-[1.55] text-[#6E6360]">
-                    {stage.desc}
-                  </p>
-                </motion.div>
-              ))}
+                  From live thread to warm reply
+                </h2>
+                <p className="mt-3 max-w-[40ch] text-[16px] leading-[1.6] text-[#2C0703]">
+                  Every buying conversation moves through three real-time stages
+                  before landing in your Slack or inbox.
+                </p>
+              </motion.div>
+
+              <div className="space-y-6 lg:col-span-7">
+                {WORKFLOW_STAGES.map((stage, idx) => (
+                  <motion.div
+                    key={stage.tag}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ ...BUBBLY_SPRING, delay: idx * 0.08 }}
+                    className="flex flex-col gap-2 rounded-[16px] bg-white p-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                  >
+                    <h3 className="shrink-0 text-[20px] font-bold text-[#2C0703] sm:w-[220px]">
+                      {stage.title}
+                    </h3>
+                    <p className="text-[16px] leading-[1.55] text-[#2C0703]">
+                      {stage.desc}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
             </div>
 
             {/* Live Slack/Discord Alert Preview */}
@@ -1017,25 +1015,23 @@ export default function Draft() {
                 transition={BUBBLY_SPRING}
                 className="rounded-[20px] bg-white p-8 md:p-10 lg:col-span-5"
               >
-                <span className="inline-flex rounded-full bg-[#890620]/10 px-3.5 py-1 text-[14px] font-bold text-[#890620]">
-                  Founder Early Access
-                </span>
                 <div
                   style={{
-                    fontSize: "clamp(36px, 4vw, 56px)",
+                    fontSize: "clamp(36px, 4vw, 52px)",
                     lineHeight: 1.05,
                     letterSpacing: "-0.035em",
                   }}
-                  className="mt-4 font-extrabold text-[#2C0703]"
+                  className="font-extrabold text-[#2C0703]"
                 >
                   $49
                   <span className="text-[20px] font-semibold text-[#6E6360]">
                     /mo
                   </span>
                 </div>
-                <p className="mt-4 text-[16px] leading-[1.6] text-[#6E6360]">
-                  Monitor up to 15 competitor keywords across Reddit, X, and
-                  LinkedIn with real-time Slack alerts and tailored reply drafts.
+                <p className="mt-4 text-[16px] leading-[1.6] text-[#2C0703]">
+                  Founder early access: monitor up to 15 competitor keywords
+                  across Reddit, X, and LinkedIn with real-time Slack alerts and
+                  tailored reply drafts.
                 </p>
                 <motion.a
                   href="#waitlist"
@@ -1124,15 +1120,15 @@ export default function Draft() {
                 <div className="lg:col-span-7">
                   <h2
                     style={{
-                      fontSize: "clamp(28px, 3.2vw, 36px)",
+                      fontSize: "clamp(26px, 3.2vw, 36px)",
                       lineHeight: 1.1,
                       letterSpacing: "-0.03em",
                     }}
-                    className="max-w-[20ch] font-extrabold text-[#FAF6F3]"
+                    className="max-w-[18ch] font-extrabold text-[#FAF6F3]"
                   >
-                    Get your first live buyer signals this week.
+                    Catch live buyer signals this week.
                   </h2>
-                  <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.55] text-[#DA9F93]">
+                  <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.55] text-[#FAF6F3]/85">
                     Early-access spots open weekly for B2B founders and agencies.
                     Reserve your workspace now.
                   </p>
