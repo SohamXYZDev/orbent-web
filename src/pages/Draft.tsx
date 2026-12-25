@@ -197,18 +197,18 @@ export default function OrbentDraft() {
             aria-label="Primary"
             className="flex items-center gap-6 text-[16px] text-[#2C0703] md:gap-8"
           >
-            <a href="#workflow" className="hover:text-[#890620]">
+            <a href="#workflow" className="hidden hover:text-[#890620] sm:inline">
               Workflow
             </a>
-            <a href="#proof" className="hover:text-[#890620]">
+            <a href="#proof" className="hidden hover:text-[#890620] sm:inline">
               Signals
             </a>
-            <a href="#pricing" className="hidden hover:text-[#890620] sm:inline">
+            <a href="#pricing" className="hidden hover:text-[#890620] md:inline">
               Pricing
             </a>
             <a
               href="#waitlist"
-              className="rounded-[6px] bg-[#890620] px-4 py-2 text-[14px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+              className="whitespace-nowrap rounded-[6px] bg-[#890620] px-4 py-2 text-[14px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
             >
               Join waitlist
             </a>
@@ -441,7 +441,11 @@ export default function OrbentDraft() {
               {...reveal(0.06)}
               className="space-y-4 lg:col-span-7"
             >
-              <div className="rounded-[10px] bg-[#EFE6DF] p-6">
+              <motion.div
+                {...reveal(0.08)}
+                data-ui="orbent-competitor-proof"
+                className="rounded-[10px] bg-[#EFE6DF] p-6"
+              >
                 <div className="text-[20px] font-semibold text-[#2C0703]">
                   Competitor-complaint interception
                 </div>
@@ -449,9 +453,13 @@ export default function OrbentDraft() {
                   Track mentions of incumbent vendors alongside pricing, churn,
                   and migration phrases across Reddit and X.
                 </p>
-              </div>
+              </motion.div>
 
-              <div className="rounded-[10px] bg-[#EFE6DF] p-6">
+              <motion.div
+                {...reveal(0.14)}
+                data-ui="orbent-noise-proof"
+                className="rounded-[10px] bg-[#EFE6DF] p-6"
+              >
                 <div className="text-[20px] font-semibold text-[#2C0703]">
                   94% noise filtered automatically
                 </div>
@@ -459,7 +467,7 @@ export default function OrbentDraft() {
                   Every post is scored 0–100 for active buying intent so founder
                   self-promotion and memes never hit your Slack channel.
                 </p>
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -479,9 +487,9 @@ export default function OrbentDraft() {
                 lineHeight: 1.05,
                 letterSpacing: "-0.03em",
               }}
-              className="max-w-[22ch] font-semibold text-[#2C0703]"
+              className="max-w-[20ch] font-semibold text-[#2C0703]"
             >
-              Early access starts at $49/mo for unlimited signals.
+              $49/mo for unlimited signals.
             </h2>
             <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.55] text-[#2C0703]">
               Monitor up to 15 competitor keywords across Reddit, X, and
@@ -501,7 +509,8 @@ export default function OrbentDraft() {
 
         {/* SECTION 4 — FAQ: Large questions, answers beside */}
         <section className="mx-auto mt-28 max-w-[1360px] px-6 md:mt-36 md:px-10">
-          <h2
+          <motion.h2
+            {...reveal(0)}
             style={{
               fontSize: "clamp(30px, 3.4vw, 44px)",
               lineHeight: 1.05,
@@ -510,12 +519,13 @@ export default function OrbentDraft() {
             className="font-semibold text-[#2C0703]"
           >
             Questions, answered
-          </h2>
+          </motion.h2>
 
           <div className="mt-12 space-y-10">
-            {FAQS.map((item) => (
-              <div
+            {FAQS.map((item, idx) => (
+              <motion.div
                 key={item.q}
+                {...reveal(idx * 0.05)}
                 className="grid gap-4 rounded-[10px] bg-[#EFE6DF] p-6 md:grid-cols-12 md:p-8"
               >
                 <div className="text-[20px] font-semibold leading-[1.25] text-[#2C0703] md:col-span-5">
@@ -524,7 +534,7 @@ export default function OrbentDraft() {
                 <p className="max-w-[54ch] text-[16px] leading-[1.55] text-[#2C0703] md:col-span-7">
                   {item.a}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -534,7 +544,7 @@ export default function OrbentDraft() {
           id="waitlist"
           className="mt-28 bg-[#2C0703] py-20 text-[#FAF6F3] md:mt-36 md:py-28"
         >
-          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+          <motion.div {...reveal(0)} className="mx-auto max-w-[1360px] px-6 md:px-10">
             <h2
               style={{
                 fontSize: "clamp(32px, 4.2vw, 56px)",
@@ -579,7 +589,7 @@ export default function OrbentDraft() {
                 Early-access spots open weekly. Zero spam.
               </p>
             )}
-          </div>
+          </motion.div>
         </section>
       </main>
 
