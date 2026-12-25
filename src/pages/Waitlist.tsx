@@ -460,8 +460,6 @@ export default function Waitlist() {
   const [errorMessage, setErrorMessage] = useState("");
   const [activeDraftLeadId, setActiveDraftLeadId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [activePillarIdx, setActivePillarIdx] = useState(0);
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
 
   const handleJoinWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -876,198 +874,48 @@ export default function Waitlist() {
       </section>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. VALUE PILLARS SECTION (Interactive Split Showcase)
+          3. VALUE PILLARS SECTION (Minimalist Editorial Split)
       ───────────────────────────────────────────────────────────── */}
       <section id="pillars" className="py-20 relative">
         <AmbientOrb variant="topLeft" />
         <AmbientOrb variant="bottomRight" />
 
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Heading + Interactive Editorial Selector */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <motion.div
-              initial={{ opacity: 0, y: 26 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 0.25 }}
               transition={BUBBLY_SPRING}
-              className="lg:col-span-5 space-y-8"
+              className="lg:col-span-5 space-y-4"
             >
-              <div className="space-y-3">
-                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
-                  Built for Digital Agencies
-                </h2>
-                <p className="text-base text-[#736865] leading-relaxed">
-                  Stop scrolling for hours. We capture explicit buying conversations the moment they happen, weed out the free-seekers, and craft non-salesy warm approaches.
-                </p>
-              </div>
-
-              <div className="space-y-2 border-l-2 border-[#EAE2D9]">
-                {PILLARS.map((pillar, idx) => {
-                  const isActive = activePillarIdx === idx;
-                  const PillarIcon = pillar.icon;
-                  return (
-                    <button
-                      key={pillar.title}
-                      type="button"
-                      onClick={() => setActivePillarIdx(idx)}
-                      className={`w-full text-left pl-5 pr-4 py-3.5 transition-all cursor-pointer relative ${
-                        isActive ? "opacity-100" : "opacity-60 hover:opacity-90"
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.div
-                          layoutId="activePillarBar"
-                          transition={TACTILE_SPRING}
-                          className="absolute -left-[2px] top-2 bottom-2 w-[3px] rounded-full bg-[#890620]"
-                        />
-                      )}
-                      <div className="flex items-center gap-2.5">
-                        <PillarIcon className={`w-4 h-4 ${isActive ? "text-[#890620]" : "text-[#736865]"}`} />
-                        <span className="text-lg font-bold text-[#2C0703]">{pillar.title}</span>
-                      </div>
-                      <AnimatePresence initial={false}>
-                        {isActive && (
-                          <motion.p
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={BUBBLY_SPRING}
-                            className="text-sm text-[#736865] leading-relaxed mt-2 overflow-hidden"
-                          >
-                            {pillar.desc}
-                          </motion.p>
-                        )}
-                      </AnimatePresence>
-                    </button>
-                  );
-                })}
-              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
+                Built for Digital Agencies
+              </h2>
+              <p className="text-base text-[#736865] leading-relaxed">
+                Stop scrolling for hours. We capture explicit buying conversations the moment they happen, weed out the free-seekers, and craft non-salesy warm approaches.
+              </p>
             </motion.div>
 
-            {/* Right Column: Live Frosted Preview for Active Pillar */}
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={BUBBLY_SPRING}
-              style={{
-                background: "rgba(255, 255, 255, 0.82)",
-                backdropFilter: "blur(14px)",
-                WebkitBackdropFilter: "blur(14px)",
-                boxShadow: "0 18px 40px -12px rgba(44, 7, 3, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)"
-              }}
-              className="lg:col-span-7 rounded-[28px] p-7 sm:p-9 border border-white/90"
-            >
-              <AnimatePresence mode="wait">
-                {activePillarIdx === 0 && (
-                  <motion.div
-                    key="pillar-0"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={TACTILE_SPRING}
-                    className="space-y-5"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#890620]">
-                        Live Cross-Platform Stream
-                      </span>
-                      <span className="text-xs font-semibold text-[#736865]">24/7 Monitoring</span>
-                    </div>
-                    <div className="space-y-3">
-                      {[
-                        { tag: "r/SaaS", text: "\"Need a reliable B2B lead-gen agency for our Q2 launch—budget $5k/mo.\"", score: "98 Intent" },
-                        { tag: "X · @founder", text: "\"Anyone migrating off Apollo? Deliverability has tanked this month.\"", score: "96 Intent" },
-                        { tag: "LinkedIn", text: "\"Evaluating outbound partners who can source warm pipeline.\"", score: "94 Intent" }
-                      ].map((row) => (
-                        <div key={row.tag} className="rounded-2xl bg-[#FAF6F3] p-4 border border-[#EAE2D9]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                          <div className="space-y-1">
-                            <span className="text-xs font-bold text-[#890620]">{row.tag}</span>
-                            <p className="text-sm font-medium text-[#2C0703]">{row.text}</p>
-                          </div>
-                          <span className="shrink-0 self-start sm:self-center px-3 py-1 rounded-full bg-[#890620] text-white text-xs font-bold">
-                            {row.score}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {activePillarIdx === 1 && (
-                  <motion.div
-                    key="pillar-1"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={TACTILE_SPRING}
-                    className="space-y-6"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#890620]">
-                        Semantic Commercial Filter
-                      </span>
-                      <span className="text-xs font-bold text-[#1B824B] bg-[#E7F7EE] px-2.5 py-1 rounded-full">
-                        94% Noise Dropped
-                      </span>
-                    </div>
-                    <div className="space-y-4">
-                      {[
-                        { label: "Active budget & vendor switch signals", pct: 98 },
-                        { label: "Decision-maker & founder role match", pct: 92 },
-                        { label: "Job seekers, students & self-promo filtered", pct: 96 }
-                      ].map((bar) => (
-                        <div key={bar.label} className="space-y-1.5">
-                          <div className="flex justify-between text-xs font-bold text-[#2C0703]">
-                            <span>{bar.label}</span>
-                            <span className="text-[#890620]">{bar.pct}%</span>
-                          </div>
-                          <div className="h-2.5 rounded-full bg-[#FAF6F3] overflow-hidden">
-                            <motion.div
-                              initial={{ scaleX: 0 }}
-                              animate={{ scaleX: bar.pct / 100 }}
-                              transition={{ duration: 0.5, ease: "easeOut" }}
-                              style={{ transformOrigin: "left" }}
-                              className="h-full w-full rounded-full bg-[#890620]"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-
-                {activePillarIdx === 2 && (
-                  <motion.div
-                    key="pillar-2"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={TACTILE_SPRING}
-                    className="space-y-5"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#890620]">
-                        Warm Peer Entry Angle
-                      </span>
-                      <span className="text-xs font-semibold text-[#736865]">Zero Cold Templates</span>
-                    </div>
-                    <div className="rounded-2xl bg-[#FAF6F3] p-5 border border-[#EAE2D9] space-y-3">
-                      <div className="text-xs font-bold text-[#736865]">Prospect Context</div>
-                      <p className="text-sm font-semibold text-[#2C0703]">
-                        &ldquo;Looking for an automated B2B customer acquisition tool on Reddit with custom intent scoring.&rdquo;
-                      </p>
-                    </div>
-                    <div className="rounded-2xl bg-white p-5 border border-[#890620]/20 space-y-2">
-                      <div className="text-xs font-bold text-[#890620]">Orbent Drafted Peer Reply</div>
-                      <p className="text-sm text-[#2C0703] leading-relaxed">
-                        &ldquo;Hey! Saw your note looking for custom intent scoring on Reddit. Most tools just do noisy keyword matching—we built an engine that scores actual purchase urgency before pinging Slack. Happy to share a quick 2-min teardown.&rdquo;
-                      </p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+            <div className="lg:col-span-7 divide-y divide-[#2C0703]/10">
+              {PILLARS.map((pillar, idx) => (
+                <motion.div
+                  key={pillar.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ ...BUBBLY_SPRING, delay: idx * 0.08 }}
+                  className={`space-y-2 ${idx === 0 ? "pb-7" : idx === PILLARS.length - 1 ? "pt-7" : "py-7"}`}
+                >
+                  <h3 className="text-xl font-bold text-[#2C0703]">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-[15px] text-[#736865] leading-relaxed max-w-2xl">
+                    {pillar.desc}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -1078,122 +926,54 @@ export default function Waitlist() {
       <RoiSimulator onJoinClick={focusHeroInput} />
 
       {/* ─────────────────────────────────────────────────────────────
-          5. HOW IT WORKS (Interactive Pipeline Timeline)
+          5. HOW IT WORKS (Minimalist Step List)
       ───────────────────────────────────────────────────────────── */}
       <section id="how-it-works" className="py-20 relative">
         <AmbientOrb variant="topLeft" />
         <AmbientOrb variant="bottomRight" />
 
         <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={BUBBLY_SPRING}
-            className="max-w-2xl space-y-3 mb-12"
-          >
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
-              How It Works
-            </h2>
-            <p className="text-base sm:text-lg text-[#736865] leading-relaxed">
-              From unprompted social conversation to qualified discovery dialogue in under 15 minutes.
-            </p>
-          </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={BUBBLY_SPRING}
+              className="lg:col-span-5 space-y-4"
+            >
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#2C0703] tracking-tight">
+                How It Works
+              </h2>
+              <p className="text-base text-[#736865] leading-relaxed">
+                From unprompted social conversation to qualified discovery dialogue in under 15 minutes.
+              </p>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={BUBBLY_SPRING}
-            style={{
-              background: "rgba(255, 255, 255, 0.82)",
-              backdropFilter: "blur(14px)",
-              WebkitBackdropFilter: "blur(14px)",
-              boxShadow: "0 18px 40px -12px rgba(44, 7, 3, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)"
-            }}
-            className="rounded-[28px] p-6 sm:p-10 border border-white/90"
-          >
-            {/* Interactive Step Tabs */}
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 border-b border-[#EAE2D9] pb-6">
-              {STEPS.map((step, idx) => {
-                const isActive = activeStepIdx === idx;
-                return (
-                  <button
-                    key={step.num}
-                    type="button"
-                    onClick={() => setActiveStepIdx(idx)}
-                    className={`flex-1 text-left px-5 py-4 rounded-2xl transition-all cursor-pointer relative ${
-                      isActive
-                        ? "bg-[#FAF6F3] text-[#2C0703]"
-                        : "hover:bg-[#FAF6F3]/60 text-[#736865]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`text-xs font-black tracking-wider ${isActive ? "text-[#890620]" : "text-[#A89E9B]"}`}>
-                        STEP {step.num}
-                      </span>
-                      {isActive && (
-                        <motion.span
-                          layoutId="howItWorksDot"
-                          transition={TACTILE_SPRING}
-                          className="w-2 h-2 rounded-full bg-[#890620]"
-                        />
-                      )}
-                    </div>
-                    <div className="text-lg font-bold text-[#2C0703] mt-1">
+            <div className="lg:col-span-7 space-y-8">
+              {STEPS.map((step, idx) => (
+                <motion.div
+                  key={step.num}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ ...BUBBLY_SPRING, delay: idx * 0.08 }}
+                  className="flex items-start gap-6"
+                >
+                  <span className="text-2xl font-black text-[#890620]/45 tabular-nums shrink-0 pt-0.5">
+                    {step.num}
+                  </span>
+                  <div className="space-y-1.5">
+                    <h3 className="text-xl font-bold text-[#2C0703]">
                       {step.title}
-                    </div>
-                  </button>
-                );
-              })}
+                    </h3>
+                    <p className="text-[15px] text-[#736865] leading-relaxed max-w-2xl">
+                      {step.desc}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
             </div>
-
-            {/* Active Step Detail */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={STEPS[activeStepIdx].num}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={TACTILE_SPRING}
-                className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-              >
-                <div className="lg:col-span-7 space-y-3">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#2C0703]">
-                    {STEPS[activeStepIdx].title}
-                  </div>
-                  <p className="text-base text-[#736865] leading-relaxed max-w-2xl">
-                    {STEPS[activeStepIdx].desc}
-                  </p>
-                </div>
-
-                <div className="lg:col-span-5 rounded-2xl bg-[#FAF6F3] p-5 border border-[#EAE2D9] flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#890620]">
-                      {activeStepIdx === 0 && "Detection Latency"}
-                      {activeStepIdx === 1 && "Noise Filtered"}
-                      {activeStepIdx === 2 && "Reply Control"}
-                    </div>
-                    <div className="text-2xl font-black text-[#2C0703] mt-1">
-                      {activeStepIdx === 0 && "Under 60s"}
-                      {activeStepIdx === 1 && "94% Auto-Excluded"}
-                      {activeStepIdx === 2 && "100% Human Approved"}
-                    </div>
-                  </div>
-                  <motion.button
-                    type="button"
-                    whileHover={{ scale: 1.04 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={TACTILE_SPRING}
-                    onClick={() => setActiveStepIdx((activeStepIdx + 1) % STEPS.length)}
-                    className="shrink-0 px-4 py-2.5 rounded-full bg-[#890620] text-white text-xs font-bold cursor-pointer"
-                  >
-                    Next step →
-                  </motion.button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
       </section>
       </main>
