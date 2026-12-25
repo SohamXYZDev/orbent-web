@@ -444,29 +444,55 @@ export default function OrbentDraft() {
               <motion.div
                 {...reveal(0.08)}
                 data-ui="orbent-competitor-proof"
-                className="rounded-[10px] bg-[#EFE6DF] p-6"
+                className="min-h-[190px] rounded-[10px] bg-[#EFE6DF] p-6"
               >
-                <div className="text-[20px] font-semibold text-[#2C0703]">
-                  Competitor-complaint interception
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-[20px] font-semibold text-[#2C0703]">
+                    Competitor-complaint interception
+                  </div>
+                  <span className="rounded-full bg-[#890620] px-2.5 py-1 text-[12px] font-medium text-[#FAF6F3]">
+                    96 intent
+                  </span>
                 </div>
                 <p className="mt-2 max-w-[54ch] text-[16px] leading-[1.5] text-[#2C0703]">
                   Track mentions of incumbent vendors alongside pricing, churn,
                   and migration phrases across Reddit and X.
                 </p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#FAF6F3] px-4 py-3 text-[14px] text-[#2C0703]">
+                  <span className="font-medium">
+                    r/salesops · &ldquo;Anyone leaving Apollo for cleaner data?&rdquo;
+                  </span>
+                  <span className="text-[13px] font-semibold text-[#890620]">
+                    Matched 2m ago
+                  </span>
+                </div>
               </motion.div>
 
               <motion.div
                 {...reveal(0.14)}
                 data-ui="orbent-noise-proof"
-                className="rounded-[10px] bg-[#EFE6DF] p-6"
+                className="min-h-[190px] rounded-[10px] bg-[#EFE6DF] p-6"
               >
-                <div className="text-[20px] font-semibold text-[#2C0703]">
-                  94% noise filtered automatically
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-[20px] font-semibold text-[#2C0703]">
+                    94% noise filtered automatically
+                  </div>
+                  <span className="rounded-full bg-[#2C0703] px-2.5 py-1 text-[12px] font-medium text-[#FAF6F3]">
+                    39 buyers ready
+                  </span>
                 </div>
                 <p className="mt-2 max-w-[54ch] text-[16px] leading-[1.5] text-[#2C0703]">
                   Every post is scored 0–100 for active buying intent so founder
                   self-promotion and memes never hit your Slack channel.
                 </p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] bg-[#FAF6F3] px-4 py-3 text-[14px] text-[#2C0703]">
+                  <span className="font-medium">
+                    Self-promotion &amp; promo links excluded
+                  </span>
+                  <span className="text-[13px] font-semibold text-[#5C3A33]">
+                    681 low-intent dropped
+                  </span>
+                </div>
               </motion.div>
             </motion.div>
           </div>
@@ -479,30 +505,56 @@ export default function OrbentDraft() {
         >
           <motion.div
             {...reveal(0)}
-            className="rounded-[12px] bg-[#EFE6DF] p-8 md:p-14"
+            className="grid gap-10 rounded-[12px] bg-[#EFE6DF] p-8 md:p-14 lg:grid-cols-12 lg:items-center"
           >
-            <h2
-              style={{
-                fontSize: "clamp(30px, 3.8vw, 52px)",
-                lineHeight: 1.05,
-                letterSpacing: "-0.03em",
-              }}
-              className="max-w-[20ch] font-semibold text-[#2C0703]"
-            >
-              $49/mo for unlimited signals.
-            </h2>
-            <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.55] text-[#2C0703]">
-              Monitor up to 15 competitor keywords across Reddit, X, and
-              LinkedIn with Slack alerts and tailored reply drafts. Waitlist
-              founders lock in launch pricing.
-            </p>
-            <div className="mt-8">
-              <a
-                href="#waitlist"
-                className="inline-flex items-center justify-center rounded-[6px] bg-[#890620] px-6 py-3.5 text-[16px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+            <div className="lg:col-span-7">
+              <h2
+                style={{
+                  fontSize: "clamp(30px, 3.8vw, 52px)",
+                  lineHeight: 1.05,
+                  letterSpacing: "-0.03em",
+                }}
+                className="max-w-[20ch] font-semibold text-[#2C0703]"
               >
-                Lock in early access
-              </a>
+                $49/mo for unlimited signals.
+              </h2>
+              <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.55] text-[#2C0703]">
+                Monitor up to 15 competitor keywords across Reddit, X, and
+                LinkedIn with Slack alerts and tailored reply drafts. Waitlist
+                founders lock in launch pricing.
+              </p>
+              <div className="mt-8">
+                <a
+                  href="#waitlist"
+                  className="inline-flex items-center justify-center rounded-[6px] bg-[#890620] px-6 py-3.5 text-[16px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+                >
+                  Lock in early access
+                </a>
+              </div>
+            </div>
+
+            <div
+              data-ui="orbent-slack-ping"
+              className="min-h-[200px] rounded-[10px] bg-[#FAF6F3] p-6 lg:col-span-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[14px] font-semibold text-[#2C0703]">
+                  #growth-signals · Slack alert
+                </span>
+                <span className="rounded-full bg-[#890620] px-2.5 py-1 text-[12px] font-medium text-[#FAF6F3]">
+                  94 intent
+                </span>
+              </div>
+              <p className="mt-3 text-[15px] leading-[1.45] text-[#2C0703]">
+                &ldquo;Looking for an outbound tool that doesn&rsquo;t burn our
+                domain—budget around $50/mo.&rdquo;
+              </p>
+              <div className="mt-4 flex items-center justify-between text-[13px] text-[#5C3A33]">
+                <span>r/Entrepreneur · Draft ready</span>
+                <span className="font-semibold text-[#890620]">
+                  Open thread
+                </span>
+              </div>
             </div>
           </motion.div>
         </section>
