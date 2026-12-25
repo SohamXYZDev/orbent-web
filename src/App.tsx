@@ -3,6 +3,7 @@ import Waitlist from "./pages/Waitlist";
 import Draft from "./pages/Draft";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Draft from "./pages/Draft";
 
 export default function App() {
   return (
