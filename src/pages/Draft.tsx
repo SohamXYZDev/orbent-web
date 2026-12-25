@@ -3,301 +3,139 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 const FONT_STYLE = {
-  fontFamily: '"Clash Grotesk", system-ui, sans-serif',
+  fontFamily: '"Bricolage Grotesque", system-ui, sans-serif',
 } as const;
 
-const STAGE_NOTCH_CLIP =
-  "polygon(72px 0, 100% 0, 100% 100%, 0 100%, 0 72px)";
-
-type TrackKey = "crm" | "discord" | "email";
-
-interface IntentThread {
-  id: string;
-  source: string;
-  author: string;
-  time: string;
-  score: number;
-  title: string;
-  excerpt: string;
-  draftReply: string;
-}
-
-const TRACKS: {
-  id: TrackKey;
-  label: string;
-  threads: IntentThread[];
-}[] = [
+const LEADS = [
   {
-    id: "crm",
-    label: "CRM complaints",
-    threads: [
-      {
-        id: "crm-1",
-        source: "r/SaaS",
-        author: "u/marcus_ops",
-        time: "14m ago",
-        score: 96,
-        title: "HubSpot renewal jumped 40% with zero new seats — what are teams switching to?",
-        excerpt:
-          "We only use pipeline tracking and basic email sequences for 6 reps, and our annual quote just doubled.",
-        draftReply:
-          "If you only need pipeline + sequences for 6 reps, migrating takes under an afternoon if you export deals as CSV first. Happy to share the 3-column mapping template we used when leaving HubSpot.",
-      },
-      {
-        id: "crm-2",
-        source: "X · @founders",
-        author: "@elena_b2b",
-        time: "38m ago",
-        score: 91,
-        title: "Salesforce admin retainer is costing more than our SDRs.",
-        excerpt:
-          "Looking for a lighter CRM that doesn't require a consultant every time we add a custom stage.",
-        draftReply:
-          "Stage rules shouldn't need a consultant — tools with native webhook triggers let your ops lead change stages in 2 minutes. Want a quick checklist of what to verify before migrating?",
-      },
-      {
-        id: "crm-3",
-        source: "r/Entrepreneur",
-        author: "u/devon_builds",
-        time: "1h ago",
-        score: 88,
-        title: "Spent $400 on a cold lead list and 60% bounced.",
-        excerpt:
-          "Static Apollo exports feel completely dead this quarter. How are people finding warm B2B buyers?",
-        draftReply:
-          "Static lists decay fast — tracking live threads where founders complain about their current tool converts far better than cold blasts. Happy to pull 5 recent matches for your niche.",
-      },
-    ],
+    id: "reddit",
+    platform: "Reddit",
+    badge: "r/SaaS · 98 intent",
+    handle: "r/SaaS",
+    time: "8m ago",
+    score: 98,
+    quote:
+      "Looking for an automated B2B customer acquisition tool on Reddit with custom intent scoring.",
+    target: "Founder / B2B SaaS",
+    draft:
+      "Hey! Saw your note on r/SaaS looking for automated B2B intent tracking. We built an engine that scores real buying signals across Reddit, X, and LinkedIn within minutes — happy to share a quick 2-minute teardown.",
   },
   {
-    id: "discord",
-    label: "Discord billing",
-    threads: [
-      {
-        id: "disc-1",
-        source: "r/discordapp",
-        author: "u/trent_alpha",
-        time: "9m ago",
-        score: 95,
-        title: "Whop + Stripe fees are eating 11% of our paid community margin",
-        excerpt:
-          "We do $18k/mo in trading alerts and want payouts straight into our own Stripe account with auto role sync.",
-        draftReply:
-          "If you already have Stripe, you can keep 100% of payouts directly on your account and let a role-sync bot handle checkout-to-Discord permissions in under 2 seconds.",
-      },
-      {
-        id: "disc-2",
-        source: "X · @creators",
-        author: "@kyle_picks",
-        time: "42m ago",
-        score: 89,
-        title: "LaunchPass failed to revoke 14 expired members last week",
-        excerpt:
-          "Had to manually audit Discord roles on Sunday night because failed renewals stayed inside VIP.",
-        draftReply:
-          "Webhook-driven role sync with a nightly reconciliation sweep catches expired renewals automatically so you never audit roles by hand.",
-      },
-    ],
+    id: "x",
+    platform: "X",
+    badge: "@growth_lead · 95 intent",
+    handle: "@growth_lead",
+    time: "14m ago",
+    score: 95,
+    quote:
+      "Who makes the best intent monitoring tool for B2B? Need to spot active buyers before competitors.",
+    target: "14.2k followers",
+    draft:
+      "Hey @growth_lead — keyword alerts flood you with spam, whereas scoring commercial intent catches active buyers within minutes of posting. Open to our agency benchmark breakdown?",
   },
   {
-    id: "email",
-    label: "Cold email",
-    threads: [
-      {
-        id: "mail-1",
-        source: "r/SaaS",
-        author: "u/nina_growth",
-        time: "19m ago",
-        score: 94,
-        title: "Reply rates dropped below 1% on 5,000 cold emails — what actually works?",
-        excerpt:
-          "Warmup pools and spintax aren't saving generic outbound anymore. Need higher-intent channels.",
-        draftReply:
-          "Volume outbound is saturated — replying to 10 people a day who posted that week about the exact problem you fix consistently beats 5,000 cold sends.",
-      },
-      {
-        id: "mail-2",
-        source: "r/startups",
-        author: "u/samir_dev",
-        time: "51m ago",
-        score: 87,
-        title: "Google Postmaster flagged our secondary domain after 3 days",
-        excerpt:
-          "Trying to get our first 15 agency clients without burning another batch of domains.",
-        draftReply:
-          "Pause domain blasts for your first 15 clients and reply directly to founders asking for vendor recommendations on Reddit and X.",
-      },
-    ],
+    id: "linkedin",
+    platform: "LinkedIn",
+    badge: "VP Growth · 92 intent",
+    handle: "VP of Growth",
+    time: "27m ago",
+    score: 92,
+    quote:
+      "Cold email reply rates dropped below 1%. Looking for warm social-listening workflows for outbound.",
+    target: "Series A SaaS",
+    draft:
+      "Reply rates on cold blasts are cratering — intercepting prospects the moment they ask for vendor alternatives converts far cleaner. Happy to pull 5 live matches for your ICP.",
   },
 ];
 
-interface StageSpec {
-  id: string;
-  name: string;
-  clauseLine1: string;
-  clauseLine2: string;
-  fragmentTitle: string;
-  fragmentMeta: string;
-  rows: { label: string; value: string; tone?: "accent" | "muted" }[];
-}
-
-const STAGES: StageSpec[] = [
+const STAGES = [
   {
     id: "listen",
     name: "Listen",
-    clauseLine1: "Listen across public",
-    clauseLine2: "buyer conversations",
-    fragmentTitle: "Live stream · 14 sources",
-    fragmentMeta: "r/SaaS · r/Entrepreneur · X · HN",
+    clause1: "Listen to live",
+    clause2: "buyer threads",
+    title: "Omnichannel stream · 24/7",
     rows: [
-      { label: "r/SaaS · 4m ago", value: "\"Looking for a lighter alternative to...\"", tone: "accent" },
-      { label: "X · 11m ago", value: "\"Our renewal doubled this month\"", tone: "muted" },
-      { label: "HN · 23m ago", value: "\"Anyone switched off legacy billing?\"", tone: "muted" },
+      { left: "r/SaaS · 8m ago", right: "98 intent" },
+      { left: "X · @growth_lead · 14m ago", right: "95 intent" },
+      { left: "LinkedIn · VP Growth · 27m ago", right: "92 intent" },
     ],
   },
   {
     id: "score",
     name: "Score",
-    clauseLine1: "Score urgency and",
-    clauseLine2: "switching intent",
-    fragmentTitle: "Intent classifier · v2",
-    fragmentMeta: "Semantic pain + budget signals",
+    clause1: "Score switching",
+    clause2: "urgency first",
+    title: "Commercial intent classifier",
     rows: [
-      { label: "Explicit vendor switch", value: "96 / 100", tone: "accent" },
-      { label: "Pricing frustration", value: "89 / 100", tone: "accent" },
-      { label: "Generic self-promo", value: "12 / 100 · dropped", tone: "muted" },
+      { left: "Vendor switch question", right: "98 / 100" },
+      { left: "Pricing frustration", right: "91 / 100" },
+      { left: "Self-promo chatter", right: "Excluded" },
     ],
   },
   {
     id: "filter",
     name: "Filter",
-    clauseLine1: "Filter out spam",
-    clauseLine2: "before it pings",
-    fragmentTitle: "Noise gate · 94% pruned",
-    fragmentMeta: "Only threads with real buyers",
+    clause1: "Filter out spam",
+    clause2: "before alerting",
+    title: "Noise gate · 94% pruned",
     rows: [
-      { label: "Raw posts scanned (24h)", value: "4,820" },
-      { label: "Low-intent & bots removed", value: "-4,781", tone: "muted" },
-      { label: "Qualified buyer threads", value: "39 ready", tone: "accent" },
+      { left: "Posts scanned (24h)", right: "4,820" },
+      { left: "Bots & memes dropped", right: "-4,781" },
+      { left: "Qualified buyers ready", right: "39" },
     ],
   },
   {
     id: "reply",
     name: "Reply",
-    clauseLine1: "Reply with context",
-    clauseLine2: "while it is warm",
-    fragmentTitle: "Draft ready · Slack & Discord",
-    fragmentMeta: "2-sentence helpful answer",
+    clause1: "Reply while",
+    clause2: "it is warm",
+    title: "Slack & Discord alert",
     rows: [
-      { label: "Thread", value: "r/SaaS · u/marcus_ops" },
-      { label: "Angle", value: "CSV 3-col migration note", tone: "accent" },
-      { label: "Alert latency", value: "42 seconds", tone: "accent" },
+      { left: "Channel", right: "#sales-signals" },
+      { left: "Alert latency", right: "42 seconds" },
+      { left: "Drafted pitch", right: "Ready to send" },
     ],
-  },
-];
-
-interface PricingPlan {
-  id: string;
-  name: string;
-  price: string;
-  period: string;
-  description: string;
-  cta: string;
-}
-
-const PLANS: PricingPlan[] = [
-  {
-    id: "scout",
-    name: "Scout",
-    price: "$0",
-    period: "forever · 10 signals / mo",
-    description:
-      "Track one product keyword across Reddit and Hacker News. Enough to catch your first five warm conversations and validate outbound without burning domains.",
-    cta: "Start Scout",
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    price: "$49",
-    period: "per month · unlimited signals",
-    description:
-      "Monitor up to 15 competitor names, pain phrases, and buying questions across Reddit, X, and Discord directories with instant Slack alerts and thread-matched reply drafts.",
-    cta: "Start Growth",
-  },
-  {
-    id: "agency",
-    name: "Agency",
-    price: "$149",
-    period: "per month · 10 client workspaces",
-    description:
-      "Separate keyword feeds, dedicated Slack webhooks, and CSV exports for B2B lead-gen agencies running intent-based outreach for multiple SaaS clients.",
-    cta: "Start Agency",
   },
 ];
 
 const FAQS = [
   {
     q: "How is Orbent different from keyword alerts?",
-    a: "Keyword alerts flood you with self-promotion, job posts, and unrelated chatter. Orbent classifies whether the author is actually frustrated with an incumbent, asking for alternatives, or ready to buy before sending a single ping.",
+    a: "Keyword alerts flood you with self-promotion and unrelated posts. Orbent scores whether the author is genuinely frustrated with an incumbent or asking for vendor alternatives before pinging you.",
   },
   {
-    q: "Does Orbent auto-post replies for me?",
-    a: "Never. Auto-reply bots get domains and Reddit accounts banned in days. Orbent surfaces the live thread and drafts a concise, context-aware reply you can review and send yourself in ten seconds.",
+    q: "Does Orbent auto-post replies?",
+    a: "Never. Auto-reply bots get domains and Reddit accounts banned. Orbent surfaces the live thread and drafts a concise reply you review and send yourself.",
   },
   {
-    q: "Which platforms does Orbent monitor?",
-    a: "Reddit, X, Hacker News, and public niche communities. You can filter by subreddit, recency, and minimum intent score so your feed stays signal-dense.",
+    q: "Which platforms are monitored?",
+    a: "Reddit, X, LinkedIn, and Hacker News. Filter by subreddit, recency, and minimum intent score so your feed stays focused.",
   },
   {
-    q: "How fast do signals arrive after someone posts?",
-    a: "High-priority competitor complaints and vendor-switch questions trigger Slack, Discord, or email alerts within 60 seconds of appearing.",
-  },
-  {
-    q: "Can I use it if I have zero users yet?",
-    a: "Yes. Early-stage founders use Orbent to find their first 10 to 20 users by showing up helpfully in the exact threads where buyers describe the problem.",
-  },
-  {
-    q: "Can I cancel or pause anytime?",
-    a: "Yes. Monthly plans have no contracts or setup fees, and you can export your matched threads or pause monitoring in one click.",
+    q: "How fast do alerts arrive?",
+    a: "High-intent competitor complaints and buying questions trigger Slack, Discord, or email alerts within 60 seconds.",
   },
 ];
 
 export default function OrbentDraft() {
   const prefersReducedMotion = useReducedMotion();
-
-  const [activeTrack, setActiveTrack] = React.useState<TrackKey>("crm");
-  const [selectedThreadId, setSelectedThreadId] = React.useState<string>("crm-1");
-  const [stageIndex, setStageIndex] = React.useState<number>(1);
-  const [selectedPlanId, setSelectedPlanId] = React.useState<string>("growth");
-
+  const [activeLeadIdx, setActiveLeadIdx] = React.useState(0);
+  const [stageIdx, setStageIdx] = React.useState(0);
   const [email, setEmail] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
-  const [waitlistMsg, setWaitlistMsg] = React.useState<string | null>(null);
-  const [waitlistErr, setWaitlistErr] = React.useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = React.useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  const currentTrack =
-    TRACKS.find((t) => t.id === activeTrack) ?? TRACKS[0];
-  const currentThread =
-    currentTrack.threads.find((t) => t.id === selectedThreadId) ??
-    currentTrack.threads[0];
-  const currentStage = STAGES[stageIndex] ?? STAGES[0];
-  const currentPlan =
-    PLANS.find((p) => p.id === selectedPlanId) ?? PLANS[1];
+  const activeLead = LEADS[activeLeadIdx] ?? LEADS[0];
+  const activeStage = STAGES[stageIdx] ?? STAGES[0];
 
-  const handleTrackChange = (trackId: TrackKey) => {
-    setActiveTrack(trackId);
-    const nextTrack = TRACKS.find((t) => t.id === trackId);
-    if (nextTrack?.threads[0]) {
-      setSelectedThreadId(nextTrack.threads[0].id);
-    }
-  };
-
-  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+  const handleWaitlist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || submitting) return;
     setSubmitting(true);
-    setWaitlistErr(null);
-    setWaitlistMsg(null);
+    setStatusMsg(null);
+    setErrorMsg(null);
     try {
       const res = await fetch("https://www.sohamxyz.com/api/orbent-waitlist", {
         method: "POST",
@@ -305,13 +143,13 @@ export default function OrbentDraft() {
         body: JSON.stringify({ email: email.trim(), source: "orbent-draft" }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data?.error || "Could not join waitlist right now.");
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error || "Could not join waitlist.");
       }
-      setWaitlistMsg("You are on the early-access list. First signals arrive soon.");
+      setStatusMsg("You are on the early-access list.");
       setEmail("");
     } catch (err) {
-      setWaitlistErr(
+      setErrorMsg(
         err instanceof Error ? err.message : "Network error. Please try again."
       );
     } finally {
@@ -323,575 +161,395 @@ export default function OrbentDraft() {
     prefersReducedMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 20 },
+          initial: { opacity: 0, y: 18 },
           whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.18 as const },
+          viewport: { once: true, amount: 0.15 as const },
           transition: { duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] as const },
         };
 
   return (
     <div
       style={FONT_STYLE}
-      className="min-h-[100svh] bg-[#161c1a] text-[#e3e2da] antialiased selection:bg-[#9fc7b8] selection:text-[#161c1a]"
+      className="min-h-[100svh] bg-[#FAF6F3] text-[#2C0703] antialiased selection:bg-[#890620] selection:text-[#FAF6F3]"
     >
-      <link rel="preconnect" href="https://api.fontshare.com" />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
         rel="preconnect"
-        href="https://cdn.fontshare.com"
+        href="https://fonts.gstatic.com"
         crossOrigin="anonymous"
       />
       <link
-        href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600&display=swap"
         rel="stylesheet"
       />
 
-      {/* Plain flat navigation — wordmark left, 4 links right */}
-      <header className="w-full bg-[#161c1a]">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-7 md:px-10">
+      {/* Quiet top bar */}
+      <header className="w-full bg-[#FAF6F3]">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6 py-7 md:px-10">
           <Link
             to="/draft"
-            className="text-[20px] font-medium tracking-[-0.02em] text-[#e3e2da]"
+            className="text-[20px] font-semibold tracking-[-0.03em] text-[#2C0703]"
           >
             Orbent
           </Link>
 
           <nav
             aria-label="Primary"
-            className="flex items-center gap-6 text-[15px] text-[#e3e2da] md:gap-8"
+            className="flex items-center gap-6 text-[16px] text-[#2C0703] md:gap-8"
           >
-            <a href="#workflow" className="transition-colors hover:text-[#9fc7b8]">
+            <a href="#workflow" className="hover:text-[#890620]">
               Workflow
             </a>
-            <a href="#capabilities" className="transition-colors hover:text-[#9fc7b8]">
+            <a href="#proof" className="hover:text-[#890620]">
               Signals
             </a>
-            <a href="#pricing" className="transition-colors hover:text-[#9fc7b8]">
+            <a href="#pricing" className="hidden hover:text-[#890620] sm:inline">
               Pricing
             </a>
-            <a href="#questions" className="hidden transition-colors hover:text-[#9fc7b8] sm:inline">
-              Questions
+            <a
+              href="#waitlist"
+              className="rounded-[6px] bg-[#890620] px-4 py-2 text-[14px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              Join waitlist
             </a>
           </nav>
         </div>
       </header>
 
       <main>
-        {/* HERO — Fragment on a shaped stage */}
-        <section className="relative overflow-hidden bg-[#161c1a] pt-10 pb-0 lg:pt-16">
-          <div className="mx-auto grid max-w-[1440px] gap-10 px-6 md:px-10 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <div className="pb-6 lg:col-span-5 lg:pb-20">
-              <motion.h1
-                initial={false}
-                animate={prefersReducedMotion ? undefined : { y: [12, 0] }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                style={{
-                  fontSize: "clamp(44px, 5.2vw, 76px)",
-                  lineHeight: 0.95,
-                  letterSpacing: "-0.03em",
-                }}
-                className="font-normal text-[#e3e2da]"
-              >
-                Catch buyers before
-                <br />
-                they pick a vendor
-              </motion.h1>
+        {/* HERO — Sentence as layout + live inline signal selector */}
+        <section className="mx-auto max-w-[1360px] px-6 pt-12 pb-16 md:px-10 md:pt-20 md:pb-24">
+          <motion.h1
+            initial={false}
+            animate={prefersReducedMotion ? undefined : { y: [12, 0] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              fontSize: "clamp(38px, 6.2vw, 84px)",
+              lineHeight: 0.94,
+              letterSpacing: "-0.04em",
+            }}
+            className="max-w-[18ch] font-semibold text-[#2C0703]"
+          >
+            Spot{" "}
+            <button
+              type="button"
+              onClick={() => setActiveLeadIdx((i) => (i + 1) % LEADS.length)}
+              className="inline-flex items-center rounded-[10px] bg-[#890620] px-4 py-1 align-baseline text-[0.42em] font-medium tracking-normal text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+              title="Click to cycle live signal"
+            >
+              {activeLead.badge}
+            </button>{" "}
+            buyers first.
+          </motion.h1>
 
-              <p className="mt-7 max-w-[40ch] text-[18px] leading-[1.45] text-[#e3e2da]">
-                Orbent monitors Reddit, X, and founder communities for live
-                competitor complaints and buying questions, then drafts your
-                reply.
+          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start">
+            <div className="lg:col-span-5">
+              <p className="max-w-[42ch] text-[20px] leading-[1.45] text-[#2C0703]">
+                Orbent monitors Reddit, X, and LinkedIn 24/7 to surface prospects
+                actively asking for alternatives, scored by commercial intent.
               </p>
 
-              <div className="mt-8">
+              <div className="mt-7 flex flex-wrap items-center gap-4">
                 <a
                   href="#waitlist"
-                  className="inline-flex items-center justify-center bg-[#9fc7b8] px-6 py-3.5 text-[15px] font-medium text-[#161c1a] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+                  className="inline-flex items-center justify-center rounded-[6px] bg-[#890620] px-6 py-3.5 text-[16px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
                 >
-                  Join the waitlist
+                  Request early access
+                </a>
+                <a
+                  href="#workflow"
+                  className="inline-flex items-center justify-center rounded-[6px] bg-[#EFE6DF] px-6 py-3.5 text-[16px] font-medium text-[#2C0703] transition-colors hover:bg-[#E5D8CE]"
+                >
+                  See how it works
                 </a>
               </div>
             </div>
 
-            {/* Shaped pale-jade stage bleeding right & bottom */}
+            {/* Live interactive signal inspector (data-ui) */}
             <div className="lg:col-span-7">
-              <motion.div
-                initial={
-                  prefersReducedMotion
-                    ? false
-                    : { clipPath: "inset(100% 0 0 0)" }
-                }
-                animate={{ clipPath: STAGE_NOTCH_CLIP }}
-                transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
-                style={{ clipPath: STAGE_NOTCH_CLIP }}
-                className="bg-[#9fc7b8] pt-10 pl-5 pr-5 pb-0 md:pt-14 md:pl-14 md:pr-10"
+              <div
+                data-ui="orbent-signal-inspector"
+                className="rounded-[12px] bg-[#2C0703] p-6 text-[#FAF6F3] md:p-8"
               >
-                {/* Live interactive Orbent signal engine fragment */}
-                <div
-                  data-ui="orbent-live-feed"
-                  className="w-full rounded-t-[10px] bg-[#111614] p-5 text-[#e3e2da] md:p-7"
-                >
-                  {/* Track switcher inside data-ui */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252f2b] pb-4">
-                    <span className="text-[14px] font-medium text-[#e3e2da]">
-                      Live buyer-intent stream
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {TRACKS.map((track) => {
-                        const active = track.id === activeTrack;
-                        return (
-                          <button
-                            key={track.id}
-                            type="button"
-                            onClick={() => handleTrackChange(track.id)}
-                            className={`rounded-[6px] px-3 py-1.5 text-[13px] transition-colors ${
-                              active
-                                ? "bg-[#9fc7b8] font-medium text-[#161c1a]"
-                                : "bg-[#1b221f] text-[#8e948d] hover:text-[#e3e2da]"
-                            }`}
-                          >
-                            {track.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Interactive thread rows */}
-                  <div className="mt-4 space-y-2">
-                    {currentTrack.threads.map((thread) => {
-                      const selected = thread.id === currentThread.id;
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#4A1711] pb-4">
+                  <span className="text-[14px] font-medium text-[#FAF6F3]">
+                    Live buyer-intent feed
+                  </span>
+                  <div className="flex gap-2">
+                    {LEADS.map((lead, idx) => {
+                      const active = idx === activeLeadIdx;
                       return (
                         <button
-                          key={thread.id}
+                          key={lead.id}
                           type="button"
-                          onClick={() => setSelectedThreadId(thread.id)}
-                          className={`w-full rounded-[6px] border p-3.5 text-left transition-colors ${
-                            selected
-                              ? "border-[#9fc7b8]/50 bg-[#1a221f]"
-                              : "border-[#222a27] bg-[#161c1a] hover:border-[#323d39]"
+                          onClick={() => setActiveLeadIdx(idx)}
+                          className={`rounded-[6px] px-3 py-1.5 text-[14px] transition-colors ${
+                            active
+                              ? "bg-[#890620] font-medium text-[#FAF6F3]"
+                              : "bg-[#3D100B] text-[#E6D6CE] hover:text-[#FAF6F3]"
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-3 text-[13px]">
-                            <span className="text-[#8e948d]">
-                              {thread.source} · {thread.author} · {thread.time}
-                            </span>
-                            <span className="font-medium tabular-nums text-[#9fc7b8]">
-                              {thread.score} intent
-                            </span>
-                          </div>
-                          <div className="mt-1 text-[15px] font-medium text-[#e3e2da]">
-                            {thread.title}
-                          </div>
+                          {lead.platform}
                         </button>
                       );
                     })}
                   </div>
-
-                  {/* Active drafted reply preview */}
-                  <div className="mt-4 rounded-[6px] border border-[#252f2b] bg-[#181f1c] p-4">
-                    <div className="text-[13px] font-medium text-[#9fc7b8]">
-                      Suggested reply for {currentThread.author}
-                    </div>
-                    <p className="mt-1.5 text-[14px] leading-[1.45] text-[#e3e2da]">
-                      {currentThread.draftReply}
-                    </p>
-                  </div>
                 </div>
-              </motion.div>
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeLead.id}
+                    initial={prefersReducedMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="mt-5 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] text-[#E6D6CE]">
+                      <span>
+                        {activeLead.handle} · {activeLead.time} · {activeLead.target}
+                      </span>
+                      <span className="rounded-[4px] bg-[#890620] px-2.5 py-0.5 font-medium tabular-nums text-[#FAF6F3]">
+                        {activeLead.score} / 100
+                      </span>
+                    </div>
+
+                    <p className="text-[20px] font-medium leading-[1.35] text-[#FAF6F3]">
+                      “{activeLead.quote}”
+                    </p>
+
+                    <div className="rounded-[8px] bg-[#3D100B] p-4">
+                      <div className="text-[14px] font-medium text-[#F4B8C2]">
+                        Suggested reply
+                      </div>
+                      <p className="mt-1.5 text-[16px] leading-[1.45] text-[#FAF6F3]">
+                        {activeLead.draft}
+                      </p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 1 — HOW IT WORKS: Drag through the stages (50/50 split) */}
-        <section id="workflow" className="mt-28 md:mt-40">
-          <div className="grid min-h-[78svh] lg:grid-cols-2">
-            {/* Left field */}
-            <div className="flex flex-col justify-between bg-[#111614] px-6 py-12 md:px-12 md:py-16">
-              <motion.h2
-                key={currentStage.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
+        {/* SECTION 1 — WORKFLOW: 50/50 split slider */}
+        <section id="workflow" className="mt-16 md:mt-24">
+          <div className="grid lg:grid-cols-2">
+            <div className="flex flex-col justify-between bg-[#2C0703] px-6 py-12 text-[#FAF6F3] md:px-12 md:py-16">
+              <h2
                 style={{
-                  fontSize: "clamp(38px, 4.4vw, 68px)",
+                  fontSize: "clamp(34px, 4.4vw, 60px)",
                   lineHeight: 0.96,
                   letterSpacing: "-0.03em",
                 }}
-                className="font-normal text-[#e3e2da]"
+                className="font-semibold"
               >
-                {currentStage.clauseLine1}
+                {activeStage.clause1}
                 <br />
-                {currentStage.clauseLine2}
-              </motion.h2>
+                {activeStage.clause2}
+              </h2>
 
-              <p className="mt-8 max-w-[36ch] text-[17px] leading-[1.45] text-[#8e948d]">
-                Drag or select any stage below to see how raw social chatter
-                becomes a warm buyer conversation.
+              <p className="mt-8 max-w-[38ch] text-[16px] leading-[1.5] text-[#E6D6CE]">
+                Move through the four stages to see how Orbent separates active
+                buyers from noise.
               </p>
             </div>
 
-            {/* Right field */}
-            <div className="flex items-center justify-center bg-[#1f2725] px-6 py-12 md:px-12 md:py-16">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentStage.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  data-ui="stage-preview"
-                  className="w-full max-w-[440px] rounded-[8px] border border-[#2d3834] bg-[#161c1a] p-6"
-                >
-                  <div className="text-[15px] font-medium text-[#e3e2da]">
-                    {currentStage.fragmentTitle}
-                  </div>
-                  <div className="mt-1 text-[13px] text-[#8e948d]">
-                    {currentStage.fragmentMeta}
-                  </div>
-
-                  <div className="mt-5 space-y-2.5">
-                    {currentStage.rows.map((row) => (
-                      <div
-                        key={row.label}
-                        className="flex items-center justify-between gap-3 rounded-[6px] bg-[#1f2725] px-3.5 py-2.5 text-[14px]"
-                      >
-                        <span className="text-[#e3e2da]">{row.label}</span>
-                        <span
-                          className={
-                            row.tone === "accent"
-                              ? "font-medium tabular-nums text-[#9fc7b8]"
-                              : "tabular-nums text-[#8e948d]"
-                          }
-                        >
-                          {row.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+            <div className="flex items-center justify-center bg-[#EFE6DF] px-6 py-12 md:px-12 md:py-16">
+              <div
+                data-ui="orbent-stage-card"
+                className="w-full max-w-[440px] rounded-[10px] bg-[#FAF6F3] p-6 text-[#2C0703]"
+              >
+                <div className="text-[16px] font-semibold">
+                  {activeStage.title}
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {activeStage.rows.map((row) => (
+                    <div
+                      key={row.left}
+                      className="flex items-center justify-between gap-3 rounded-[6px] bg-[#EFE6DF] px-4 py-3 text-[14px]"
+                    >
+                      <span className="font-medium text-[#2C0703]">{row.left}</span>
+                      <span className="font-semibold tabular-nums text-[#890620]">
+                        {row.right}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Full-width stage slider bar */}
-          <div className="bg-[#111614] px-6 py-8 md:px-12">
+          <div className="bg-[#2C0703] px-6 py-7 text-[#FAF6F3] md:px-12">
             <input
               type="range"
               min={0}
               max={3}
               step={1}
               aria-label="Workflow stage"
-              value={stageIndex}
-              onChange={(e) => setStageIndex(Number(e.target.value))}
-              className="h-2 w-full cursor-pointer appearance-none bg-[#252f2b] accent-[#9fc7b8]"
+              value={stageIdx}
+              onChange={(e) => setStageIdx(Number(e.target.value))}
+              className="h-2 w-full cursor-pointer appearance-none bg-[#4A1711] accent-[#890620]"
             />
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {STAGES.map((stage, idx) => {
-                const active = idx === stageIndex;
-                return (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    onClick={() => setStageIndex(idx)}
-                    className={`text-left text-[16px] transition-colors ${
-                      active
-                        ? "font-medium text-[#e3e2da]"
-                        : "text-[#8e948d] hover:text-[#e3e2da]"
-                    }`}
-                  >
-                    {stage.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 2 — FEATURES: Small proof beside text (single-column sequence) */}
-        <section
-          id="capabilities"
-          className="mx-auto mt-28 max-w-[1440px] px-6 md:mt-40 md:px-10"
-        >
-          <div className="mx-auto max-w-[720px]">
-            <motion.h2
-              {...reveal(0)}
-              style={{
-                fontSize: "clamp(28px, 3vw, 40px)",
-                lineHeight: 1.05,
-                letterSpacing: "-0.02em",
-              }}
-              className="font-normal text-[#e3e2da]"
-            >
-              Built for warm replies, not spam
-            </motion.h2>
-
-            <div className="mt-16 space-y-24">
-              {/* Module 1 */}
-              <motion.div
-                {...reveal(0.04)}
-                className="flex flex-col gap-6 sm:flex-row sm:items-start"
-              >
-                <div
-                  data-ui="proof-competitor"
-                  className="w-full shrink-0 rounded-[8px] bg-[#1f2725] p-4 sm:w-[360px]"
+              {STAGES.map((stage, idx) => (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => setStageIdx(idx)}
+                  className={`text-left text-[16px] transition-colors ${
+                    idx === stageIdx
+                      ? "font-semibold text-[#FAF6F3]"
+                      : "text-[#E6D6CE]/70 hover:text-[#FAF6F3]"
+                  }`}
                 >
-                  <div className="text-[13px] text-[#8e948d]">
-                    Competitor tracker · 3 alerts
-                  </div>
-                  <div className="mt-2.5 space-y-2 text-[14px]">
-                    <div className="rounded-[6px] bg-[#161c1a] px-3 py-2 text-[#e3e2da]">
-                      “Anyone leaving Apollo for better data?”
-                    </div>
-                    <div className="rounded-[6px] bg-[#161c1a] px-3 py-2 text-[#9fc7b8]">
-                      Match: competitor frustration · 93
-                    </div>
-                  </div>
-                </div>
-                <div className="max-w-[260px]">
-                  <h3 className="text-[18px] font-medium text-[#e3e2da]">
-                    Competitor complaints
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.45] text-[#8e948d]">
-                    Catch users the moment they ask for an alternative to an
-                    incumbent you replace.
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Module 2 */}
-              <motion.div
-                {...reveal(0.06)}
-                className="flex flex-col gap-6 sm:flex-row sm:items-start"
-              >
-                <div
-                  data-ui="proof-filter"
-                  className="w-full shrink-0 rounded-[8px] bg-[#1f2725] p-4 sm:w-[360px]"
-                >
-                  <div className="flex items-center justify-between text-[13px] text-[#8e948d]">
-                    <span>Intent threshold</span>
-                    <span className="tabular-nums text-[#9fc7b8]">80+</span>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between rounded-[6px] bg-[#161c1a] px-3 py-2.5 text-[14px]">
-                    <span>Self-promotion posts</span>
-                    <span className="text-[#8e948d]">Excluded</span>
-                  </div>
-                </div>
-                <div className="max-w-[260px]">
-                  <h3 className="text-[18px] font-medium text-[#e3e2da]">
-                    Zero-noise scoring
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.45] text-[#8e948d]">
-                    Separate genuine buyer questions from vendor spam, memes,
-                    and generic launch threads.
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Module 3 */}
-              <motion.div
-                {...reveal(0.08)}
-                className="flex flex-col gap-6 sm:flex-row sm:items-start"
-              >
-                <div
-                  data-ui="proof-draft"
-                  className="w-full shrink-0 rounded-[8px] bg-[#1f2725] p-4 sm:w-[360px]"
-                >
-                  <div className="text-[13px] text-[#8e948d]">
-                    Reply draft · 38 words
-                  </div>
-                  <div className="mt-2 rounded-[6px] bg-[#161c1a] p-3 text-[14px] leading-[1.4] text-[#e3e2da]">
-                    “Static lists decay fast — tracking live threads where buyers
-                    ask for alternatives converts higher.”
-                  </div>
-                </div>
-                <div className="max-w-[260px]">
-                  <h3 className="text-[18px] font-medium text-[#e3e2da]">
-                    Thread-matched drafts
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.45] text-[#8e948d]">
-                    Every signal includes a concise two-sentence reply tailored
-                    to what the author actually wrote.
-                  </p>
-                </div>
-              </motion.div>
-
-              {/* Module 4 */}
-              <motion.div
-                {...reveal(0.1)}
-                className="flex flex-col gap-6 sm:flex-row sm:items-start"
-              >
-                <div
-                  data-ui="proof-webhook"
-                  className="w-full shrink-0 rounded-[8px] bg-[#1f2725] p-4 sm:w-[360px]"
-                >
-                  <div className="flex items-center justify-between text-[13px] text-[#8e948d]">
-                    <span>#sales-signals</span>
-                    <span className="text-[#9fc7b8]">42s latency</span>
-                  </div>
-                  <div className="mt-2.5 rounded-[6px] bg-[#161c1a] px-3 py-2 text-[14px] text-[#e3e2da]">
-                    New 96-intent lead in r/SaaS
-                  </div>
-                </div>
-                <div className="max-w-[260px]">
-                  <h3 className="text-[18px] font-medium text-[#e3e2da]">
-                    Instant Slack &amp; Discord pings
-                  </h3>
-                  <p className="mt-2 text-[15px] leading-[1.45] text-[#8e948d]">
-                    Route high-intent threads straight into your team channel
-                    while the conversation is still active.
-                  </p>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 3 — PRICING: Plan names, one live figure */}
-        <section
-          id="pricing"
-          className="mx-auto mt-32 max-w-[1440px] px-6 md:mt-44 md:px-10"
-        >
-          <div className="grid gap-12 md:grid-cols-12 md:items-start">
-            <div className="flex flex-col items-start gap-3 md:col-span-5">
-              {PLANS.map((plan) => {
-                const selected = plan.id === currentPlan.id;
-                return (
-                  <button
-                    key={plan.id}
-                    type="button"
-                    onClick={() => setSelectedPlanId(plan.id)}
-                    onFocus={() => setSelectedPlanId(plan.id)}
-                    style={{
-                      fontSize: "clamp(38px, 5vw, 68px)",
-                      lineHeight: 1.08,
-                      letterSpacing: "-0.03em",
-                    }}
-                    className={`flex items-center gap-4 text-left font-normal transition-colors duration-150 ${
-                      selected
-                        ? "text-[#e3e2da]"
-                        : "text-[#8e948d] hover:text-[#e3e2da]"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block h-[0.28em] w-[0.28em] rounded-full bg-[#9fc7b8] transition-opacity duration-150 ${
-                        selected ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                    <span>{plan.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="rounded-[8px] bg-[#1f2725] p-8 md:col-span-7 md:p-12">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentPlan.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="flex flex-wrap items-baseline gap-4">
-                    <span
-                      style={{
-                        fontSize: "clamp(52px, 7.5vw, 108px)",
-                        lineHeight: 0.9,
-                        letterSpacing: "-0.04em",
-                      }}
-                      className="font-normal tabular-nums text-[#e3e2da]"
-                    >
-                      {currentPlan.price}
-                    </span>
-                    <span className="text-[18px] text-[#8e948d]">
-                      {currentPlan.period}
-                    </span>
-                  </div>
-
-                  <p className="mt-6 max-w-[48ch] text-[18px] leading-[1.5] text-[#e3e2da]">
-                    {currentPlan.description}
-                  </p>
-
-                  <div className="mt-8">
-                    <a
-                      href="#waitlist"
-                      className="inline-flex items-center justify-center bg-[#9fc7b8] px-6 py-3.5 text-[15px] font-medium text-[#161c1a] transition-transform duration-150 hover:-translate-y-0.5"
-                    >
-                      {currentPlan.cta}
-                    </a>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4 — FAQ: Accordion of filled tiles */}
-        <section
-          id="questions"
-          className="mx-auto mt-32 max-w-[1440px] px-6 md:mt-44 md:px-10"
-        >
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-4 lg:sticky lg:top-24">
-              <h2
-                style={{
-                  fontSize: "clamp(32px, 3.8vw, 52px)",
-                  lineHeight: 1.0,
-                  letterSpacing: "-0.03em",
-                }}
-                className="font-normal text-[#e3e2da]"
-              >
-                Questions,
-                <br />
-                answered plainly
-              </h2>
-            </div>
-
-            <div className="space-y-2 lg:col-span-8">
-              {FAQS.map((item, idx) => (
-                <details
-                  key={item.q}
-                  name="orbent-faq"
-                  open={idx === 0}
-                  className="group rounded-[8px] bg-[#1f2725] text-[#e3e2da] transition-colors open:bg-[#9fc7b8] open:text-[#161c1a]"
-                >
-                  <summary className="flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-[19px] font-medium leading-[1.25] [&::-webkit-details-marker]:hidden">
-                    <span>{item.q}</span>
-                    <span
-                      aria-hidden="true"
-                      className="relative h-4 w-4 shrink-0"
-                    >
-                      <span className="absolute left-0 top-1/2 h-[2.5px] w-4 -translate-y-1/2 bg-current" />
-                      <span className="absolute left-1/2 top-0 h-4 w-[2.5px] -translate-x-1/2 bg-current transition-transform duration-150 group-open:rotate-90 group-open:opacity-0" />
-                    </span>
-                  </summary>
-                  <div className="px-6 pb-6">
-                    <p className="max-w-[52ch] text-[17px] leading-[1.5] opacity-90">
-                      {item.a}
-                    </p>
-                  </div>
-                </details>
+                  {stage.name}
+                </button>
               ))}
             </div>
           </div>
         </section>
 
-        {/* SECTION 5 — CTA: A sentence with a blank */}
+        {/* SECTION 2 — SIGNALS PROOF: Statement left, proof right */}
+        <section
+          id="proof"
+          className="mx-auto mt-28 max-w-[1360px] px-6 md:mt-36 md:px-10"
+        >
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
+            <motion.div {...reveal(0)} className="lg:col-span-5">
+              <h2
+                style={{
+                  fontSize: "clamp(32px, 3.6vw, 48px)",
+                  lineHeight: 1.0,
+                  letterSpacing: "-0.03em",
+                }}
+                className="font-semibold text-[#2C0703]"
+              >
+                Built for warm
+                <br />
+                replies, not blasts
+              </h2>
+              <p className="mt-5 max-w-[40ch] text-[16px] leading-[1.55] text-[#2C0703]">
+                Generic cold email burns domains. Showing up in the exact
+                thread where a buyer asks for an alternative gets replies in
+                minutes.
+              </p>
+            </motion.div>
+
+            <motion.div
+              {...reveal(0.06)}
+              className="space-y-4 lg:col-span-7"
+            >
+              <div className="rounded-[10px] bg-[#EFE6DF] p-6">
+                <div className="text-[20px] font-semibold text-[#2C0703]">
+                  Competitor-complaint interception
+                </div>
+                <p className="mt-2 max-w-[54ch] text-[16px] leading-[1.5] text-[#2C0703]">
+                  Track mentions of incumbent vendors alongside pricing, churn,
+                  and migration phrases across Reddit and X.
+                </p>
+              </div>
+
+              <div className="rounded-[10px] bg-[#EFE6DF] p-6">
+                <div className="text-[20px] font-semibold text-[#2C0703]">
+                  94% noise filtered automatically
+                </div>
+                <p className="mt-2 max-w-[54ch] text-[16px] leading-[1.5] text-[#2C0703]">
+                  Every post is scored 0–100 for active buying intent so founder
+                  self-promotion and memes never hit your Slack channel.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* SECTION 3 — PRICING: One plan as a sentence */}
+        <section
+          id="pricing"
+          className="mx-auto mt-28 max-w-[1360px] px-6 md:mt-36 md:px-10"
+        >
+          <motion.div
+            {...reveal(0)}
+            className="rounded-[12px] bg-[#EFE6DF] p-8 md:p-14"
+          >
+            <h2
+              style={{
+                fontSize: "clamp(30px, 3.8vw, 52px)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.03em",
+              }}
+              className="max-w-[22ch] font-semibold text-[#2C0703]"
+            >
+              Early access starts at $49/mo for unlimited signals.
+            </h2>
+            <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.55] text-[#2C0703]">
+              Monitor up to 15 competitor keywords across Reddit, X, and
+              LinkedIn with Slack alerts and tailored reply drafts. Waitlist
+              founders lock in launch pricing.
+            </p>
+            <div className="mt-8">
+              <a
+                href="#waitlist"
+                className="inline-flex items-center justify-center rounded-[6px] bg-[#890620] px-6 py-3.5 text-[16px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5"
+              >
+                Lock in early access
+              </a>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* SECTION 4 — FAQ: Large questions, answers beside */}
+        <section className="mx-auto mt-28 max-w-[1360px] px-6 md:mt-36 md:px-10">
+          <h2
+            style={{
+              fontSize: "clamp(30px, 3.4vw, 44px)",
+              lineHeight: 1.05,
+              letterSpacing: "-0.03em",
+            }}
+            className="font-semibold text-[#2C0703]"
+          >
+            Questions, answered
+          </h2>
+
+          <div className="mt-12 space-y-10">
+            {FAQS.map((item) => (
+              <div
+                key={item.q}
+                className="grid gap-4 rounded-[10px] bg-[#EFE6DF] p-6 md:grid-cols-12 md:p-8"
+              >
+                <div className="text-[20px] font-semibold leading-[1.25] text-[#2C0703] md:col-span-5">
+                  {item.q}
+                </div>
+                <p className="max-w-[54ch] text-[16px] leading-[1.55] text-[#2C0703] md:col-span-7">
+                  {item.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 5 — CTA: Inverted espresso-crimson waitlist band */}
         <section
           id="waitlist"
-          className="mx-auto mt-32 max-w-[1440px] px-6 md:mt-44 md:px-10"
+          className="mt-28 bg-[#2C0703] py-20 text-[#FAF6F3] md:mt-36 md:py-28"
         >
-          <form onSubmit={handleWaitlistSubmit} className="max-w-[1120px]">
-            <div
+          <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+            <h2
               style={{
-                fontSize: "clamp(28px, 4.4vw, 60px)",
-                lineHeight: 1.25,
-                letterSpacing: "-0.025em",
+                fontSize: "clamp(32px, 4.2vw, 56px)",
+                lineHeight: 1.02,
+                letterSpacing: "-0.03em",
               }}
-              className="font-normal text-[#e3e2da]"
+              className="max-w-[18ch] font-semibold text-[#FAF6F3]"
             >
-              <span>Send live buyer signals to </span>
+              Get your first live buyer signals this week.
+            </h2>
+
+            <form
+              onSubmit={handleWaitlist}
+              className="mt-8 flex max-w-[560px] flex-col gap-3 sm:flex-row"
+            >
               <input
                 type="email"
                 required
@@ -899,52 +557,53 @@ export default function OrbentDraft() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
                 aria-label="Work email"
-                className="mx-1 inline-block h-[1.22em] w-full max-w-[10em] bg-[#1f2725] px-3 text-[#e3e2da] placeholder:text-[#8e948d] focus:outline-none focus:ring-2 focus:ring-[#9fc7b8] sm:w-[8.5em]"
+                className="h-12 flex-1 rounded-[6px] bg-[#3D100B] px-4 text-[16px] text-[#FAF6F3] placeholder:text-[#E6D6CE]/70 focus:outline-none focus:ring-2 focus:ring-[#FAF6F3]"
               />
-              <span> </span>
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 inline-flex h-[1.22em] items-center justify-center bg-[#9fc7b8] px-4 font-medium text-[#161c1a] transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-50 sm:mt-0"
+                className="h-12 shrink-0 rounded-[6px] bg-[#890620] px-6 text-[16px] font-medium text-[#FAF6F3] transition-transform duration-150 hover:-translate-y-0.5 disabled:opacity-50"
               >
-                {submitting ? "Sending..." : "now."}
+                {submitting ? "Sending..." : "Join waitlist"}
               </button>
-            </div>
+            </form>
 
-            <p className="mt-5 text-[16px] text-[#8e948d]">
-              {waitlistMsg ? (
-                <span className="text-[#9fc7b8]">{waitlistMsg}</span>
-              ) : waitlistErr ? (
-                <span className="text-[#f4a5a5]">{waitlistErr}</span>
-              ) : (
-                "Early access rolls out weekly. No spam, no shared lists."
-              )}
-            </p>
-          </form>
+            {statusMsg ? (
+              <p className="mt-4 text-[16px] font-medium text-[#FAF6F3]">
+                {statusMsg}
+              </p>
+            ) : errorMsg ? (
+              <p className="mt-4 text-[16px] text-[#F4B8C2]">{errorMsg}</p>
+            ) : (
+              <p className="mt-4 text-[14px] text-[#E6D6CE]">
+                Early-access spots open weekly. Zero spam.
+              </p>
+            )}
+          </div>
         </section>
       </main>
 
-      {/* SECTION 6 — FOOTER: A single quiet line after empty ground */}
-      <footer className="mt-[22svh] pb-8">
-        <div className="mx-auto grid max-w-[1440px] gap-4 px-6 text-[15px] md:grid-cols-[1fr_auto_1fr] md:items-center md:px-10">
-          <div className="text-[#8e948d]">Orbent · Buyer-intent signals</div>
-          <div className="flex items-center gap-6 text-[#e3e2da]">
-            <a href="#workflow" className="hover:text-[#9fc7b8]">
+      {/* Quiet single-line footer */}
+      <footer className="bg-[#FAF6F3] py-10 text-[14px] text-[#2C0703]">
+        <div className="mx-auto grid max-w-[1360px] gap-4 px-6 md:grid-cols-[1fr_auto_1fr] md:items-center md:px-10">
+          <div>Orbent · B2B buyer-intent signals</div>
+          <div className="flex items-center gap-6">
+            <a href="#workflow" className="hover:text-[#890620]">
               Workflow
             </a>
-            <a href="#capabilities" className="hover:text-[#9fc7b8]">
+            <a href="#proof" className="hover:text-[#890620]">
               Signals
             </a>
-            <a href="#pricing" className="hover:text-[#9fc7b8]">
+            <a href="#pricing" className="hover:text-[#890620]">
               Pricing
             </a>
           </div>
           <div className="flex items-center gap-6 md:justify-end">
-            <span className="text-[#8e948d]">2026</span>
-            <Link to="/privacy" className="text-[#e3e2da] hover:text-[#9fc7b8]">
+            <span>2026</span>
+            <Link to="/privacy" className="hover:text-[#890620]">
               Privacy
             </Link>
-            <Link to="/terms" className="text-[#e3e2da] hover:text-[#9fc7b8]">
+            <Link to="/terms" className="hover:text-[#890620]">
               Terms
             </Link>
           </div>
