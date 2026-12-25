@@ -397,7 +397,7 @@ export default function Draft() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={BUBBLY_SPRING}
                   style={{
-                    fontSize: "clamp(30px, 3.6vw, 52px)",
+                    fontSize: "clamp(34px, 3.8vw, 52px)",
                     lineHeight: 1.06,
                     letterSpacing: "-0.035em",
                   }}
@@ -825,21 +825,10 @@ export default function Draft() {
                           : "bg-[#F3ECE7] hover:bg-white"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-[20px] font-bold text-[#2C0703]">
-                          {cap.title}
-                        </span>
-                        <span
-                          className={`rounded-full px-3 py-1 text-[14px] font-semibold ${
-                            active
-                              ? "bg-[#890620] text-[#FAF6F3]"
-                              : "bg-[#FAF6F3] text-[#6E6360]"
-                          }`}
-                        >
-                          {cap.metricValue}
-                        </span>
+                      <div className="text-[20px] font-bold text-[#2C0703]">
+                        {cap.title}
                       </div>
-                      <p className="mt-2.5 text-[16px] leading-[1.55] text-[#6E6360]">
+                      <p className="mt-2 text-[16px] leading-[1.55] text-[#2C0703]">
                         {cap.summary}
                       </p>
                     </motion.button>
@@ -938,7 +927,7 @@ export default function Draft() {
                 </p>
               </motion.div>
 
-              <div className="space-y-6 lg:col-span-7">
+              <div className="space-y-8 lg:col-span-7">
                 {WORKFLOW_STAGES.map((stage, idx) => (
                   <motion.div
                     key={stage.tag}
@@ -946,12 +935,12 @@ export default function Draft() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ ...BUBBLY_SPRING, delay: idx * 0.08 }}
-                    className="flex flex-col gap-2 rounded-[16px] bg-white p-6 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
+                    className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
                   >
-                    <h3 className="shrink-0 text-[20px] font-bold text-[#2C0703] sm:w-[220px]">
+                    <h3 className="shrink-0 text-[20px] font-bold text-[#2C0703] sm:w-[230px]">
                       {stage.title}
                     </h3>
-                    <p className="text-[16px] leading-[1.55] text-[#2C0703]">
+                    <p className="text-[16px] leading-[1.6] text-[#2C0703]">
                       {stage.desc}
                     </p>
                   </motion.div>
