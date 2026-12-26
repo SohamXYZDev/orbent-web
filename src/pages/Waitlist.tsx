@@ -472,12 +472,13 @@ export default function Waitlist() {
     setErrorMessage("");
 
     try {
+      const ref = new URLSearchParams(window.location.search).get("ref");
       const res = await fetch("https://www.sohamxyz.com/api/orbent-waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
-          source: "orbent.tech"
+          source: ref ? `orbent.tech:${ref}` : "orbent.tech"
         })
       });
 
